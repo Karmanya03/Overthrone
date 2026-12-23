@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-This table provides a brutally honest comparison of Overthrone (OVT) vs traditional security/adversary tools across all major categories. Ratings reflect **current implementation status** as of October 2026.
+This table provides a brutally honest comparison of Overthrone (OVT) vs traditional security/adversary tools across all major categories. Ratings reflect **current implementation status** as of December 2026 (v0.5.1).
 
 | Category | Traditional Tools | Overthrone (OVT) | Parity Status | Notes |
 |----------|------------------|------------------|---------------|-------|
@@ -12,11 +12,13 @@ This table provides a brutally honest comparison of Overthrone (OVT) vs traditio
 | **HTTP/HTTPS Relay** | `ntlmrelayx.py` mutant targets | `ovt ntlm exchange`, `http_asymmetric.rs`, WebDAV-safe ADCS flows | [FULL] | HTTP/HTTPS relay with full ADCS integration. |
 | **MSSQL/TDS Relay** | `ntlmrelayx.py` MSSQL targets | Relay TDS prelogin/login7 structures exist; tests pass; no live MS-SQL CLI tour | [PARTIAL] | TDS wire format parity achieved; CLI tour missing. |
 | **IMAP/SMTP Relay** | `ntlmrelayx.py` targets (bread-and-butter for mail pivoting) | `imap_negotiate_and_challenge` + `imap_authenticate` and `smtp_negotiate_and_challenge` + `smtp_authenticate` with working CLI `ovt ntlm relay --target-protocol imap|smtp` | [FULL] | IMAP/SMTP SASL AUTHENTICATE NTLM parity implemented. |
-| **Kerberos Relay (krbrelayx)** | `krbrelayx.py` - unconstrained-delegation TGS-DATA relay | SMB-type2 NTLM relay implemented; TGS-DATA-in-negotiate (KRB5) replay path partially wired | [PARTIAL] | Type2 NTLM relay works; KRB5 TGS relay requires additional parse-and-replay logic. |
+| **Kerberos Relay (krbrelayx)** | `krbrelayx.py` - unconstrained-delegation TGS-DATA relay | AP-REQ capture (`krb_capture.rs`) + SPNEGO forward to LDAP/HTTP (`krb_relay.rs`, `ovt ntlm smb-daemon --krb-relay`) | [PARTIAL] | Capture + LDAP/HTTP forward are real. True TGS-DATA replay with a replay cache is still not implemented. |
 | **ADCS / Certificate Abuse** | `certipy.py`, `Rubeus` ESC1-16 | `ovt adcs esc1..esc16` + `certifried` + `certighost` (CES/NDES) + `esc_strong_mapping` | [FULL] | Exceeds Certify (ESC14/15/16 included). |
-| **ADWS Enumeration** | BloodHound collector (LDAP-based), manual ADWS | Port 9389 registered in `scan/mod.rs`; no WS-TRUST/MEX/ADWS client implemented | [MISSING] | Registered but not implemented. |
-| **Describe Ticket** | `describeTicket.py`, Rubeus `describe` | `ovt kerberos describe` partial; not first-class standalone CLI | [PARTIAL → IMPROVED] | Describe internals known; first-class CLI not yet complete. |
-| **SMB Server (Rogue Share)** | `impacket smbserver.py`, Responder | Relay's Responder implements rogue SMB; no generic `ovt smbserver "serve arbitrary dir"` | [PARTIAL] | Capture-only; arbitrary-dir serve not yet added. |
+| **ADWS Enumeration** | BloodHound collector (LDAP-based), manual ADWS | `core/src/proto/adws.rs` WS-Trust/NTLM BinaryExchange client + `ovt adws enum|search` | [FULL*] | Earlier audit was stale; real client on TCP 9389 now wired and tested. |
+| **Describe Ticket** | `describeTicket.py`, Rubeus `describe` | `ovt ticket --ticket <file> --format json|human` and `ovt kerberos describe` | [FULL] | Standalone CLI wired. |
+| **SMB Server (Rogue Share)** | `impacket smbserver.py`, Responder | `ovt ntlm smb-daemon --share-root <dir> --share-name <name>` serves files over SMB2 while capturing credentials; capture-only mode remains default | [FULL*] | Arbitrary-directory serve added and covered by a real TCP integration test. |
+| **CVE-2026-118148 sMSA Link Hijack** | Ostorlab PoC / manual LDAP chain | `ovt exploit smsa-hijack` assessment by default; `--exploit` runs link, rename, SPN claim, ticket request; cleanup on by default | [FULL*] | New in v0.5.1; live DC verification still pending. |
+| **CVE-2026-70229 LDAP Signing Bypass** | LDAP Switcheroo / patched ntlmrelayx | `ovt exploit ldap-signing-bypass` checks build + LDAP 389/TCP and prints operator steps | [PARTIAL] | Assessment and guidance only; signed-SASL reauthentication relay is not automated. |
 | **SMB Shell** | `smbclient.py` | `ovt smb shell` (smbclient-compatible REAM: ls/cd/get/put/recurse/mask/etc.) | [FULL] | Full parity. |
 | **LSASS Dump** | Mimikatz `sekurlsa::logonpasswords`, `lsadump::sam` | `dump-lsass` (minidump + parse), direct NtReadVirtualMemory page-walk | [FULL] | Multiple methods: minidump, page-walk, EDR evasion. |
 | **DPAPI Masterkey** | Mimikatz `dpapi::masterkey`, `overtools` | `dpapi_extract.rs` offline + online path | [FULL] | Offline and online DPAPI key extraction. |
@@ -32,7 +34,7 @@ This table provides a brutally honest comparison of Overthrone (OVT) vs traditio
 | **GPP Decryption** | `Get-GPPPassword.py` | `ovt gpp` (GPP decryption incl. SYSVOL fetch) | [FULL] | Full GPP decryption parity. |
 | **Vault Credentials** | Windows Credential Manager, `domain_crack` | `vault.rs` + `ovt vault` | [FULL] | Vault credential extraction parity. |
 | **Browser Passwords** | Browser export, `ChromePass` | `ovt browser` decrypted AES key path | [FULL] | Browser password decryption. |
-| **LDAP Domain Dump** | `LDAPDomainDump.py`, `impacket ldapsearch` | `ovt enum` + reaper export to BH-style JSON/CSV | [PARTIAL] | No ldaps domain-dump HTML report parity. |
+| **LDAP Domain Dump** | `LDAPDomainDump.py`, `impacket ldapsearch` | `ovt enum` + reaper export to BH-style JSON/CSV and standalone HTML report | [FULL*] | HTML report export added. |
 | **RPC/DCOM Exec** | `rpcdump.py`, `dcomexec.py`, `wmic` | `ovt rpc` + EPM mapping (`epm.rs`), `ovt dcomexec` (MMC20/ShellWindows/ShellBrowserWindow), `ovt exec --method psexec`, `ovt exec --method wmiexec` | [FULL] | Full RPC/DCOM exec parity. |
 | **AtExecution** | `atexec.py` | `atexec.rs` via ATSVC named pipe | [FULL] | Full ATSVC parity. |
 | **Coercion Techniques** | `coerce.py`, `petitpotam.py`, `dfsced.py` | `coerce.rs` printerbug/petitpotam/dfs/shadow coerces, `_ex` w/ creds; auto-coerce with mode/parallel/retries | [FULL] | Full coercion parity with _ex variants. |
@@ -58,17 +60,19 @@ This table provides a brutally honest comparison of Overthrone (OVT) vs traditio
 
 ### [PARTIAL] - Partial Implementation with Caveats
 - MSSQL relay: TDS structures exist, no live CLI tour
-- Kerberos relay (krbrelayx): Type2 NTLM works, TGS-DATA replay partial
-- Describe ticket: Forge knows layout, CLI not first-class
-- SMB server: Capture only, no arbitrary-dir serve
-- LDAP domain dump: No HTML report parity
-- SeamlessSSO/Golden SAML: Not live-tenant-verified
-- AES key extraction: Listed as TODO in minidump parser
+- Kerberos relay (krbrelayx): AP-REQ capture + LDAP/HTTP forward work; true TGS-DATA replay with replay cache is still missing
+- CVE-2026-70229 LDAP signing bypass: assessment and guidance only; signed-SASL reauth relay is not automated
+- SeamlessSSO/Golden SAML: not live-tenant-verified
+- DPAPI backup keys: offline decode works; remote MS-BKRP export is incomplete
+- NetExec module ecosystem: no plugin/module parity
+- Core ADCS/SCCM/certighost HTTP clients still accept invalid TLS certificates by default
 
 ### [MISSING] - Not Yet Implemented
-- ADWS enumeration client (WS-TRUST/MEX/ADWS on port 9389)
-- Generic arbitrary-directory SMB server command
-- Full Kerberos relay TGS-DATA-in-negotiate path
+- True Kerberos TGS-DATA relay with replay cache (beyond AP-REQ forward to LDAP/HTTP)
+- 4 Azure AD end-to-end flows live verification (SeamlessSSO, Golden SAML, PRT theft, managed identity) is unproven
+- Live DC/network verification of the two new 2026 CVE modules
+- WmiExec on Linux/macOS (DCOM requires Windows)
+- Full CVE-2026-70229 signed SASL relay automation
 
 ## How Exploits Work with OVT - Scenario Examples
 

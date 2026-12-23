@@ -69,6 +69,19 @@ fn default_verdict() -> BuildVerdict {
     BuildVerdict::Unknown
 }
 
+/// Generate a fresh reset password so the default config never reuses a
+/// well-known literal.
+pub fn generate_reset_password() -> String {
+    const CHARSET: &[u8] =
+        b"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&";
+    (0..24)
+        .map(|_| {
+            let idx = (rand::random::<u32>() as usize) % CHARSET.len();
+            CHARSET[idx] as char
+        })
+        .collect()
+}
+
 impl Default for ResetNightmareConfig {
     fn default() -> Self {
         Self {
@@ -78,7 +91,7 @@ impl Default for ResetNightmareConfig {
             secret: String::new(),
             use_hash: false,
             target_account: "Administrator".to_string(),
-            new_password: "P@ssw0rd123!".to_string(),
+            new_password: generate_reset_password(),
             dry_run: false,
         }
     }

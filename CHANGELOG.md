@@ -1,5 +1,65 @@
 # Changelog
 
+## v0.5.1 (2026-12-23)
+
+Security hardening, two new 2026 AD CVE modules, an expanded Sherlock
+database, and documentation cleanup.
+
+### New CVE modules
+
+- **`ovt exploit smsa-hijack`** (aliases `smsa`, `cve-2026-118148`) --
+  CVE-2026-118148 sMSA link hijack to SPN jacking. Probes the DC build over
+  SRVSVC, finds sMSAs with SPNs, and reports exposure in dry-run mode by
+  default. `--exploit` creates a computer linked through
+  `msDS-HostServiceAccount`, renames `dNSHostName` to move the victim SPN,
+  creates an attacker computer, registers the freed SPN, and requests a
+  TGT/TGS. Created computers are deleted by default; `--no-cleanup` keeps
+  them. Fixed builds: 26100.33822, 20348.5870, 17763.9487, 14393.9688.
+- **`ovt exploit ldap-signing-bypass`** (aliases `switcheroo`,
+  `cve-2026-70229`) -- CVE-2026-70229 assessment. Checks LDAP 389/TCP and the
+  DC build against the October 2026 fix (KB5126646), then prints operator
+  steps. This is assessment and guidance only; the signed-SASL
+  reauthentication relay itself is not automated.
+- Added both modules to the TUI wizard attack list and dispatch table.
+- Sherlock vulnerability database expanded from 30 to 38 entries with
+  CVE-2026-118148, -70229, -69821, -123387, -142726, -134152, -118146, and
+  -83666. These new entries are not CISA KEV-flagged.
+
+### Security fixes
+
+- WAC compromise, ADCS UAF, and CES enrollment clients now verify TLS
+  certificates by default. `accept_self_signed` is an explicit opt-in, and
+  CES provides `EnrolmentWebServiceClient::new_insecure()` for lab CAs.
+- Removed fixed temporary computer passwords (`Exploit123!`) from RBCD and
+  sAMAccountName spoofing. Omitting `--password` now generates a random
+  24-character password. ResetNightmare defaults to a random reset password,
+  and the playbook recipes no longer embed a fixed password.
+- Saved sessions, CLI configs, CLI profiles, and cached Kerberos TGT files are
+  written with owner-only permissions (0600) on Unix.
+- Viewer Basic auth and CSRF checks now use constant-time comparison.
+- Viewer WebSocket auth bypass now applies only to `/ws` with a loopback
+  `Origin` header. API routes cannot bypass auth with an `Upgrade` header.
+- Loopback Origin checks now parse the authority and reject suffix tricks
+  such as `http://localhost.evil.com`.
+- Updated the WAC HTTP user-agent to use the package version.
+- Clippy cleanup in the new modules and a few pre-existing lint hits.
+
+### Documentation
+
+- Removed the status/backlog tickmark tables from `README.md`. Honest status
+  and gaps now live in this changelog, `PARITY_AUDIT.md`, and
+  `OVT_vs_Traditional_Tools_Comparison.md`.
+- Added new CVE commands to `README.md` and the CVE matrix in
+  `COMMAND_LIST.md`.
+- Updated parity docs for v0.5.1, including new CVE modules and remaining gaps.
+
+### Verification
+
+- `cargo check --workspace --lib --bins`: pass.
+- `cargo clippy --workspace --lib --bins -- -D warnings`: pass.
+- `cargo test --workspace --lib`: 2,512 passed, 0 failed (core 1,362, relay 284, reaper 249, hunter 159, crawler 121, pilot 121, forge 107, scribe 73, viewer 36).
+- Live domain controller and network testing was not run.
+
 ## v0.5.0 (2026-10-23)
 
 Big one. Six brand new commands, two new relay protocols, real Kerberos

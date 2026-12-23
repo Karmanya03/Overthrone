@@ -34,10 +34,22 @@ pub struct EnrolmentWebServiceClient {
 }
 
 impl EnrolmentWebServiceClient {
-    /// Create a new CES client for the given CA server.
+    /// Create a new CES client for the given CA server with normal TLS
+    /// certificate verification enabled.
     pub fn new(ca_server: &str) -> Result<Self> {
+        Self::build(ca_server, false)
+    }
+
+    /// Create a CES client that accepts invalid or self-signed TLS
+    /// certificates. Use only against a lab CA where the chain is not in the
+    /// local trust store.
+    pub fn new_insecure(ca_server: &str) -> Result<Self> {
+        Self::build(ca_server, true)
+    }
+
+    fn build(ca_server: &str, accept_invalid_certs: bool) -> Result<Self> {
         let http_client = reqwest::Client::builder()
-            .danger_accept_invalid_certs(true)
+            .danger_accept_invalid_certs(accept_invalid_certs)
             .timeout(std::time::Duration::from_secs(60))
             .redirect(reqwest::redirect::Policy::limited(10))
             .build()

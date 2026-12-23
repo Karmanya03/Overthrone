@@ -701,13 +701,9 @@ impl TreeApp {
         let Some(edge) = self.graph.edges.get(edge_idx) else {
             return false;
         };
-        if self.attack_edges_only
+        !(self.attack_edges_only
             && !self.path_edges.contains(&edge_idx)
-            && !relationship_is_attack_edge(&edge.relationship)
-        {
-            return false;
-        }
-        true
+            && !relationship_is_attack_edge(&edge.relationship))
     }
 
     fn detail_lines(&self) -> Vec<Line<'static>> {

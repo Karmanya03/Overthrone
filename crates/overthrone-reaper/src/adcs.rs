@@ -425,27 +425,13 @@ fn parse_rights_string(s: &str) -> Vec<String> {
 
 /// Is the given SID / SDDL alias a low-privilege principal?
 fn is_low_privilege_sid(sid: &str) -> bool {
-    // SDDL aliases
-    match sid {
-        "AU" => return true, // Authenticated Users
-        "WD" => return true, // Everyone (World)
-        "BU" => return true, // Builtin\Users
-        "DU" => return true, // Domain Users
-        "IU" => return true, // Interactive Users
-        "NU" => return true, // Network Users
-        _ => {}
-    }
-
-    // Full SID form
-    if sid == SID_AUTHENTICATED_USERS
+    // SDDL aliases: AU=Authenticated Users, WD=Everyone (World), BU=Builtin\Users,
+    // DU=Domain Users, IU=Interactive Users, NU=Network Users.
+    matches!(sid, "AU" | "WD" | "BU" | "DU" | "IU" | "NU")
+        || sid == SID_AUTHENTICATED_USERS
         || sid == SID_EVERYONE
         || sid == SID_BUILTIN_USERS
         || sid.ends_with(SID_DOMAIN_USERS_SUFFIX)
-    {
-        return true;
-    }
-
-    false
 }
 
 // ===========================================================

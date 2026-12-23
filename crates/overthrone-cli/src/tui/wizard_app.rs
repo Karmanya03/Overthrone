@@ -348,6 +348,18 @@ pub fn build_module_catalog() -> Vec<AttackModule> {
             category: ModuleCategory::Cve,
             selected: false,
         },
+        AttackModule {
+            name: "CVE-2026-118148 (sMSA Hijack)",
+            description: "Link hijack sMSA, move SPN, decrypt service tickets",
+            category: ModuleCategory::Cve,
+            selected: false,
+        },
+        AttackModule {
+            name: "CVE-2026-70229 (LDAP Signing Bypass)",
+            description: "Assess LDAP signing bypass via reauthentication",
+            category: ModuleCategory::Cve,
+            selected: false,
+        },
         // Coercion / Relay
         AttackModule {
             name: "PetitPotam",

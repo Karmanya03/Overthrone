@@ -51,8 +51,21 @@ pub fn save_session(path: &Path, state: &EngagementState) -> std::io::Result<()>
     let json = serde_json::to_string_pretty(&envelope)
         .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
 
-    std::fs::write(path, json)
+    std::fs::write(path, json)?;
+    restrict_file_permissions(path);
+    Ok(())
 }
+
+/// Sessions can hold plaintext credentials and hashes -- keep them private to
+/// the operator on Unix. No-op on Windows (ACLs are inherited from the profile).
+#[cfg(unix)]
+fn restrict_file_permissions(path: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+    let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600));
+}
+
+#[cfg(not(unix))]
+fn restrict_file_permissions(_path: &Path) {}
 
 /// Load and deserialize an `EngagementState` from `path`.
 pub fn load_session(path: &Path) -> Result<EngagementState, String> {

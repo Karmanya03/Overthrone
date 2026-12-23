@@ -1815,8 +1815,6 @@ fn utf16le_to_string(data: &[u8]) -> String {
     data.chunks_exact(2)
         .map(|c| u16::from_le_bytes([c[0], c[1]]))
         .collect::<Vec<u16>>()
-        .to_vec()
-        .as_slice()
         .iter()
         .map(|&c| char::from_u32(c as u32).unwrap_or('\u{FFFD}'))
         .collect()

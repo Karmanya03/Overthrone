@@ -60,6 +60,9 @@ pub struct AdcsUafConfig {
     pub password: String,
     /// Certificate template to use for enrollment.
     pub template: String,
+    /// Accept self-signed TLS certificates (default: false).
+    #[serde(default)]
+    pub accept_self_signed: bool,
     /// Whether to actually exploit or just assess.
     pub dry_run: bool,
     /// Timeout in seconds.
@@ -76,6 +79,7 @@ impl Default for AdcsUafConfig {
             username: String::new(),
             password: String::new(),
             template: "User".to_string(),
+            accept_self_signed: false,
             dry_run: true,
             timeout: 30,
         }
@@ -249,7 +253,7 @@ async fn probe_adcs_enrollment(config: &AdcsUafConfig) -> (bool, Option<String>,
     );
 
     let client = match reqwest::Client::builder()
-        .danger_accept_invalid_certs(true)
+        .danger_accept_invalid_certs(config.accept_self_signed)
         .timeout(ADCS_TIMEOUT)
         .build()
     {
@@ -291,7 +295,7 @@ async fn check_adcs_vulnerability(config: &AdcsUafConfig) -> AdcsUafVerdict {
     );
 
     let client = match reqwest::Client::builder()
-        .danger_accept_invalid_certs(true)
+        .danger_accept_invalid_certs(config.accept_self_signed)
         .timeout(ADCS_TIMEOUT)
         .build()
     {
@@ -320,7 +324,7 @@ async fn attempt_uaf_exploit(config: &AdcsUafConfig) -> Result<bool> {
     );
 
     let client = reqwest::Client::builder()
-        .danger_accept_invalid_certs(true)
+        .danger_accept_invalid_certs(config.accept_self_signed)
         .timeout(ADCS_TIMEOUT)
         .build()
         .map_err(|e| OverthroneError::Custom(format!("HTTP client build failed: {e}")))?;
@@ -456,6 +460,7 @@ mod tests {
         assert!(cfg.use_tls);
         assert_eq!(cfg.template, "User");
         assert!(cfg.dry_run);
+        assert!(!cfg.accept_self_signed);
     }
 
     #[test]

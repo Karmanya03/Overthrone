@@ -53,6 +53,14 @@ impl SherlockConfig {
             "CVE-2026-32202",
             "CVE-2026-21510",
             "CVE-2026-21513",
+            "CVE-2026-118148",
+            "CVE-2026-70229",
+            "CVE-2026-69821",
+            "CVE-2026-123387",
+            "CVE-2026-142726",
+            "CVE-2026-134152",
+            "CVE-2026-118146",
+            "CVE-2026-83666",
         ]
         .into_iter()
         .map(String::from)
@@ -748,6 +756,178 @@ pub fn build_cve_database() -> Vec<CveEntry> {
             exploit_path: None,
             actively_exploited: true,
         },
+        // ===== November/December 2026 Active Directory entries =====
+        CveEntry {
+            id: "CVE-2026-118148".into(),
+            title: "AD DS sMSA Link Hijack to SPN Jacking".into(),
+            severity: "Critical".into(),
+            affected_versions: vec![
+                "windows server 2016".into(),
+                "windows server 2019".into(),
+                "windows server 2022".into(),
+                "windows server 2025".into(),
+                "windows 10".into(),
+                "windows 11".into(),
+            ],
+            affected_builds: Vec::new(),
+            required_kbs: vec![
+                "KB5131080".into(),
+                "KB5131090".into(),
+                "KB5131085".into(),
+                "KB5131291".into(),
+            ],
+            exploit_recommendation: "Low-privileged account with delegated Create Computer \
+                     rights links a computer to a victim sMSA (msDS-HostServiceAccount), \
+                     renames it so SPN fixup moves the service SPN, then claims the \
+                     freed SPN and decrypts service tickets. Run `ovt exploit smsa-hijack \
+                     --exploit`. Fixed November 2026 (WS2025 10.0.26100.33822, WS2022 \
+                     10.0.20348.5870, WS2019 10.0.17763.9487, WS2016 10.0.14393.9688)."
+                .into(),
+            exploit_path: Some("builtin/smsa-hijack".into()),
+            ..Default::default()
+        },
+        CveEntry {
+            id: "CVE-2026-70229".into(),
+            title: "AD DS LDAP Signing Bypass via Reauthentication".into(),
+            severity: "High".into(),
+            affected_versions: vec![
+                "windows server 2012".into(),
+                "windows server 2012 r2".into(),
+                "windows server 2016".into(),
+                "windows server 2019".into(),
+                "windows server 2022".into(),
+                "windows server 2025".into(),
+            ],
+            affected_builds: Vec::new(),
+            required_kbs: vec!["KB5126646".into()],
+            exploit_recommendation: "Relay a victim SMB NTLM authentication onto an existing \
+                     signed LDAP SASL session on 389/TCP and stack a ModifyRequest in \
+                     the same signed record so it runs as the victim (RBCD or shadow \
+                     credentials). Assess with `ovt exploit ldap-signing-bypass`. \
+                     Fixed October 2026 (WS2025 10.0.26100.33650, WS2022 10.0.20348.5761, \
+                     WS2019 10.0.17763.9376, WS2016 10.0.14393.9612)."
+                .into(),
+            exploit_path: Some("builtin/ldap-signing-bypass".into()),
+            ..Default::default()
+        },
+        CveEntry {
+            id: "CVE-2026-69821".into(),
+            title: "AD CS Improper Encoding/Escaping Elevation of Privilege".into(),
+            severity: "High".into(),
+            affected_versions: vec![
+                "windows server 2012".into(),
+                "windows server 2016".into(),
+                "windows server 2019".into(),
+                "windows server 2022".into(),
+                "windows server 2025".into(),
+            ],
+            affected_builds: Vec::new(),
+            required_kbs: Vec::new(),
+            exploit_recommendation: "Improper encoding or escaping in AD CS enrollment \
+                     output allows an authorized attacker to elevate privileges locally. \
+                     Patch AD CS servers; fixed Server 2022/2016 builds 10.0.14393.9512 \
+                     and 10.0.17763.9245 and later."
+                .into(),
+            exploit_path: None,
+            ..Default::default()
+        },
+        CveEntry {
+            id: "CVE-2026-123387".into(),
+            title: "AD DS Command Injection Elevation of Privilege".into(),
+            severity: "High".into(),
+            affected_versions: vec![
+                "windows server 2016".into(),
+                "windows server 2019".into(),
+                "windows server 2022".into(),
+                "windows server 2025".into(),
+            ],
+            affected_builds: Vec::new(),
+            required_kbs: Vec::new(),
+            exploit_recommendation: "Command injection in Windows Active Directory lets an \
+                     authorized attacker elevate privileges over the network. Apply the \
+                     latest December 2026 cumulative update on every DC."
+                .into(),
+            exploit_path: None,
+            ..Default::default()
+        },
+        CveEntry {
+            id: "CVE-2026-142726".into(),
+            title: "Windows Active Directory Use-After-Free LPE".into(),
+            severity: "High".into(),
+            affected_versions: vec![
+                "windows server 2019".into(),
+                "windows server 2022".into(),
+                "windows server 2025".into(),
+                "windows 10".into(),
+                "windows 11".into(),
+            ],
+            affected_builds: Vec::new(),
+            required_kbs: Vec::new(),
+            exploit_recommendation: "Use-after-free in Windows Active Directory allows a \
+                     local authorized attacker to escalate privileges. Patch DCs and \
+                     administrative workstations with the December 2026 update."
+                .into(),
+            exploit_path: None,
+            ..Default::default()
+        },
+        CveEntry {
+            id: "CVE-2026-134152".into(),
+            title: "AD LDS Improper Communication Channel Restriction".into(),
+            severity: "High".into(),
+            affected_versions: vec![
+                "windows server 2016".into(),
+                "windows server 2019".into(),
+                "windows server 2022".into(),
+                "windows server 2025".into(),
+            ],
+            affected_builds: Vec::new(),
+            required_kbs: Vec::new(),
+            exploit_recommendation: "Improper restriction of communication channel to intended \
+                     endpoints in Windows AD LDS allows local privilege escalation. \
+                     Apply the December 2026 update."
+                .into(),
+            exploit_path: None,
+            ..Default::default()
+        },
+        CveEntry {
+            id: "CVE-2026-118146".into(),
+            title: "AD DS Incorrect Authorization Remote Code Execution".into(),
+            severity: "Critical".into(),
+            affected_versions: vec![
+                "windows server 2016".into(),
+                "windows server 2019".into(),
+                "windows server 2022".into(),
+                "windows server 2025".into(),
+            ],
+            affected_builds: Vec::new(),
+            required_kbs: Vec::new(),
+            exploit_recommendation: "Incorrect authorization in Active Directory Domain \
+                     Services allows an authorized attacker to execute code over the \
+                     network. Patch DCs with the latest cumulative update and review \
+                     delegated directory rights."
+                .into(),
+            exploit_path: None,
+            ..Default::default()
+        },
+        CveEntry {
+            id: "CVE-2026-83666".into(),
+            title: "AD CS Race Condition Elevation of Privilege".into(),
+            severity: "High".into(),
+            affected_versions: vec![
+                "windows server 2016".into(),
+                "windows server 2019".into(),
+                "windows server 2022".into(),
+                "windows server 2025".into(),
+            ],
+            affected_builds: Vec::new(),
+            required_kbs: Vec::new(),
+            exploit_recommendation: "Race condition in AD CS shared-resource handling allows a \
+                     local authorized attacker to elevate privileges. Patch AD CS \
+                     servers and restrict enrollment rights."
+                .into(),
+            exploit_path: None,
+            ..Default::default()
+        },
     ]
 }
 
@@ -790,6 +970,13 @@ pub fn generate_exploit_recommendation(finding: &SherlockFinding) -> ExploitReco
         "CVE-2026-32202" => "Shell UI Spoofing",
         "CVE-2026-21510" => "Security Feature Bypass",
         "CVE-2026-21513" => "MSHTML Security Bypass",
+        "CVE-2026-118148" => "sMSA Link Hijack / SPN Jacking",
+        "CVE-2026-70229" => "LDAP Signing Bypass Relay",
+        "CVE-2026-69821" => "AD CS Encoding Abuse",
+        "CVE-2026-123387" => "AD Command Injection",
+        "CVE-2026-142726" | "CVE-2026-134152" => "Local Privilege Escalation",
+        "CVE-2026-118146" => "AD Network Code Execution",
+        "CVE-2026-83666" => "AD CS Race Condition",
         _ => "Kernel Driver",
     };
     let reliability = if finding.severity == "Critical" {
@@ -907,7 +1094,7 @@ mod tests {
         assert!(cfg.os_version.is_none());
         assert!(cfg.build_number.is_none());
         assert!(cfg.installed_kbs.is_empty());
-        assert_eq!(cfg.cves_to_check.len(), 30);
+        assert_eq!(cfg.cves_to_check.len(), 38);
         assert_eq!(cfg.output_format, SherlockOutputFormat::Text);
     }
 

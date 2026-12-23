@@ -3497,19 +3497,26 @@ async fn auth_middleware(
         return Ok(next.run(req).await);
     }
 
-    // Bypass auth for WebSocket upgrade requests -- the browser WebSocket API
-    // does not support custom headers, so there is no way to send an
-    // Authorization header on the upgrade request.  WebSocket connections are
-    // already restricted to loopback by the CORS layer and the bind address
-    // validation.
-    if req
-        .headers()
-        .get(header::UPGRADE)
-        .and_then(|v| v.to_str().ok())
-        .map(|v| v.eq_ignore_ascii_case("websocket"))
-        .unwrap_or(false)
-    {
-        return Ok(next.run(req).await);
+    // Browser WebSocket handshakes cannot carry an Authorization header. Allow
+    // an unauthenticated upgrade ONLY on the /ws route AND only when the Origin
+    // header is a loopback origin. This stops API routes from bypassing auth by
+    // sending Upgrade: websocket, and stops cross-site WebSocket pages from
+    // connecting. Non-browser clients authenticate normally below.
+    let is_ws_upgrade = req.uri().path() == "/ws"
+        && req
+            .headers()
+            .get(header::UPGRADE)
+            .and_then(|v| v.to_str().ok())
+            .is_some_and(|v| v.eq_ignore_ascii_case("websocket"));
+    if is_ws_upgrade {
+        let origin_ok = req
+            .headers()
+            .get(header::ORIGIN)
+            .and_then(|v| v.to_str().ok())
+            .is_some_and(is_loopback_origin);
+        if origin_ok {
+            return Ok(next.run(req).await);
+        }
     }
 
     let config = &state.config;
@@ -3537,7 +3544,10 @@ async fn auth_middleware(
         && let Ok(creds_str) = String::from_utf8(decoded)
     {
         let parts: Vec<&str> = creds_str.splitn(2, ':').collect();
-        if parts.len() == 2 && parts[0] == expected_user && parts[1] == expected_pass {
+        if parts.len() == 2
+            && constant_time_eq(parts[0], expected_user)
+            && constant_time_eq(parts[1], expected_pass)
+        {
             return Ok(next.run(req).await);
         }
     }
@@ -3596,11 +3606,45 @@ async fn csrf_middleware(
         .get("x-csrf-token")
         .and_then(|v| v.to_str().ok())
         .unwrap_or("");
-    if provided == expected {
+    if constant_time_eq(provided, &expected) {
         Ok(next.run(req).await)
     } else {
         Err(StatusCode::UNPROCESSABLE_ENTITY)
     }
+}
+
+/// Compare two secrets without early exit so response timing does not leak the
+/// length of the matching prefix.
+fn constant_time_eq(a: &str, b: &str) -> bool {
+    let a = a.as_bytes();
+    let b = b.as_bytes();
+    let max = a.len().max(b.len());
+    let mut diff = a.len() ^ b.len();
+    for i in 0..max {
+        let x = *a.get(i).unwrap_or(&0);
+        let y = *b.get(i).unwrap_or(&0);
+        diff |= (x ^ y) as usize;
+    }
+    diff == 0
+}
+
+/// Strict loopback origin check: `http://localhost`, `http://localhost:8080`,
+/// `http://127.0.0.1`, `http://[::1]:3000` are allowed. A hostname that only
+/// *starts with* `localhost` (e.g. `http://localhost.evil.com`) is rejected.
+fn is_loopback_origin(origin: &str) -> bool {
+    let lower = origin.to_ascii_lowercase();
+    let rest = lower
+        .strip_prefix("http://")
+        .or_else(|| lower.strip_prefix("https://"));
+    let Some(rest) = rest else {
+        return false;
+    };
+    let authority = rest.split('/').next().unwrap_or("");
+    if let Some(after) = authority.strip_prefix("[::1]") {
+        return after.is_empty() || after.starts_with(':');
+    }
+    let host = authority.split(':').next().unwrap_or("");
+    host == "localhost" || host == "127.0.0.1"
 }
 
 /// Build a `CorsLayer` that only allows loopback origins.
@@ -3611,17 +3655,10 @@ async fn csrf_middleware(
 fn loopback_cors() -> CorsLayer {
     CorsLayer::new()
         .allow_origin(AllowOrigin::predicate(|origin, _req_parts| {
-            if let Ok(origin_str) = origin.to_str() {
-                let lower = origin_str.to_ascii_lowercase();
-                lower.starts_with("http://localhost")
-                    || lower.starts_with("http://127.0.0.1")
-                    || lower.starts_with("http://[::1]")
-                    || lower.starts_with("https://localhost")
-                    || lower.starts_with("https://127.0.0.1")
-                    || lower.starts_with("https://[::1]")
-            } else {
-                false
-            }
+            origin
+                .to_str()
+                .map(is_loopback_origin)
+                .unwrap_or(false)
         }))
         .allow_methods([
             axum::http::Method::GET,
@@ -3635,6 +3672,31 @@ fn loopback_cors() -> CorsLayer {
             header::HeaderName::from_static("x-overthrone-filename"),
             header::HeaderName::from_static("x-overthrone-upload-type"),
         ])
+}
+
+#[cfg(test)]
+mod security_helper_tests {
+    use super::*;
+
+    #[test]
+    fn constant_time_eq_matches_and_rejects() {
+        assert!(constant_time_eq("secret", "secret"));
+        assert!(!constant_time_eq("secret", "secreT"));
+        assert!(!constant_time_eq("secret", "secret2"));
+        assert!(constant_time_eq("", ""));
+    }
+
+    #[test]
+    fn loopback_origin_allows_only_loopback_hosts() {
+        assert!(is_loopback_origin("http://localhost"));
+        assert!(is_loopback_origin("http://localhost:8080"));
+        assert!(is_loopback_origin("https://127.0.0.1:3000"));
+        assert!(is_loopback_origin("http://[::1]:3000"));
+        assert!(!is_loopback_origin("http://localhost.evil.com"));
+        assert!(!is_loopback_origin("http://127.0.0.1.evil.com"));
+        assert!(!is_loopback_origin("https://evil.com/http://localhost"));
+        assert!(!is_loopback_origin("not-a-url"));
+    }
 }
 
 /// A [`tokio::net::TcpListener`] wrapper that performs a TLS handshake

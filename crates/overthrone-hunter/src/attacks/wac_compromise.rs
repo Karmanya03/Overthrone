@@ -67,7 +67,7 @@ impl Default for WacCompromiseConfig {
             target_host: String::new(),
             target_port: WAC_DEFAULT_PORT,
             use_tls: true,
-            accept_self_signed: true,
+            accept_self_signed: false,
             managed_target: None,
             auth_method: WacAuthMethod::NtlmRelay,
             api_key: None,
@@ -99,7 +99,8 @@ fn build_client(config: &WacCompromiseConfig) -> Result<reqwest::Client> {
         .timeout(HTTP_TIMEOUT)
         .danger_accept_invalid_certs(config.accept_self_signed)
         .cookie_store(true);
-    client_builder = client_builder.user_agent("Overthrone/0.2.1");
+    client_builder =
+        client_builder.user_agent(concat!("Overthrone/", env!("CARGO_PKG_VERSION")));
     client_builder
         .build()
         .map_err(|e| OverthroneError::custom(format!("HTTP client build failed: {e}")))
@@ -423,6 +424,7 @@ mod tests {
         let cfg = WacCompromiseConfig::default();
         assert_eq!(cfg.target_port, 6516);
         assert!(cfg.use_tls);
+        assert!(!cfg.accept_self_signed);
     }
 
     #[test]

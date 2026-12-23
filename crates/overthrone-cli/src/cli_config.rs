@@ -199,8 +199,20 @@ pub fn save_profile(name: &str, config: &CliConfig) -> Result<(), String> {
         .map_err(|e| format!("Failed to serialize profile: {}", e))?;
     std::fs::write(&path, serialized)
         .map_err(|e| format!("Failed to write profile '{}': {}", name, e))?;
+    restrict_file_permissions(&path);
     Ok(())
 }
+
+/// Profiles and configs can store passwords and NT hashes -- keep them private
+/// to the operator on Unix. No-op on Windows.
+#[cfg(unix)]
+fn restrict_file_permissions(path: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+    let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600));
+}
+
+#[cfg(not(unix))]
+fn restrict_file_permissions(_path: &Path) {}
 
 /// Delete a named profile. Returns an error if the profile does not
 /// exist or could not be removed.
@@ -338,6 +350,7 @@ pub fn save_config(path: &Path, config: &CliConfig) -> Result<(), String> {
         toml::to_string_pretty(config).map_err(|e| format!("Failed to serialize config: {}", e))?;
     std::fs::write(path, serialized)
         .map_err(|e| format!("Failed to write config file '{}': {}", path.display(), e))?;
+    restrict_file_permissions(path);
     Ok(())
 }
 

@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/Karmanya03/Overthrone/releases"><img src="https://img.shields.io/github/v/release/Karmanya03/Overthrone?style=flat-square&color=cc0000" alt="release" /></a>
   <a href="https://github.com/Karmanya03/Overthrone/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-cc0000?style=flat-square" alt="license" /></a>
-  <img src="https://img.shields.io/badge/version-0.5.0-cc0000?style=flat-square" alt="version" />
+  <img src="https://img.shields.io/badge/version-0.5.1-cc0000?style=flat-square" alt="version" />
   <img src="https://img.shields.io/badge/written_in-Rust-cc0000?style=flat-square" alt="rust" />
   <img src="https://img.shields.io/badge/target-Active_Directory-cc0000?style=flat-square" alt="AD" />
 </p>
@@ -42,7 +42,7 @@
   <img src="https://img.shields.io/badge/hashcat-not_needed-ff4444?style=flat-square" alt="no hashcat" />
   <img src="https://img.shields.io/badge/binary-overthrone_or_ovt-00cc66?style=flat-square" alt="ovt shorthand" />
   <img src="https://img.shields.io/badge/config-XDG_TOML_PROFILES-00cc66?style=flat-square" alt="config" />
-  <img src="https://img.shields.io/badge/tests-2%2C148-00cc66?style=flat-square" alt="tests" />
+  <img src="https://img.shields.io/badge/tests-2%2C512-00cc66?style=flat-square" alt="tests" />
 </p>
 
 ***
@@ -71,7 +71,7 @@ This is not a scanner. This is not a "run Mimikatz but in Rust" tool. This is no
 
 > **Shorthand:** Every command works with both `overthrone` and `ovt`. Because life is too short to type 10 characters when 3 will do. `ovt wizard` = `overthrone wizard`. Same war crimes against Active Directory, fewer keystrokes.
 
-> **⚠️ Deprecation notice:** The `ovt auto-pwn` command from earlier betas has been **removed** and replaced by `ovt wizard`. If your muscle memory still types `auto-pwn`, don't worry - your fingers will adapt. The wizard is what auto-pwn always wanted to be when it grew up: interactive, resumable, Q-learning-optimized, and with per-stage pause/approve so you don't accidentally DCSync during a demo.
+> ** Deprecation notice:** The `ovt auto-pwn` command from earlier betas has been **removed** and replaced by `ovt wizard`. If your muscle memory still types `auto-pwn`, don't worry - your fingers will adapt. The wizard is what auto-pwn always wanted to be when it grew up: interactive, resumable, Q-learning-optimized, and with per-stage pause/approve so you don't accidentally DCSync during a demo.
 
 \*The binary is statically linked with ~35 Rust crates (Tokio, ldap3, kerberos\_asn1, etc.) - no Python, no .NET, no JVM. SMB file operations, the smbclient-style shell (`ovt smb shell`), RPC (`ovt rpc`, `rpcclient` command set) and remote execution all run on the built-in pure-Rust SMB2 client; the external `smbclient` binary is only used as a last-resort fallback on hosts where the built-in client cannot negotiate.
 
@@ -279,50 +279,51 @@ Here's what's inside the box. Every module. Every protocol. Every hilarious amou
 
 | Crate | Codename | What It Does | The Implementation |
 |---|---|---|---|
-| `overthrone-core` | The Absolute Unit | Protocol engine (LDAP, Kerberos, SMB, NTLM, MS-DRSR, MSSQL, DNS, Registry, PKINIT), attack graph with Dijkstra pathfinding, port scanner, full ADCS exploitation (ESC1-ESC16), crypto primitives (AES-CTS, RC4, HMAC, MD4, DPAPI, ticket crypto, GPP decryption), C2 integration (Sliver, Havoc, Cobalt Strike), plugin system (native DLL + WASM via wasmtime), remote execution (PsExec, SmbExec, WmiExec, WinRM, AtExec), interactive shell abstraction, secretsdump, RID cycling, **EDR evasion (ntdll unhooking, ETW abolition, sleep masking, syscall resurrection), Credential Guard bypass (3-tier: ALPC/process-memory/WDigest), DPAPI masterkey extraction, file-format carver (docx/xlsx/etc), raw asm! syscalls with DynamicSyscallStub, SMB OPLOCK hijacking, Azure AD / Entra ID hybrid attack depth (8 ops), EPM pipe resolution (resolve_uuid_via_epm_pipe), Authenticated EPM TCP (resolve_uuid_via_epm_tcp_auth)** | The absolute unit that ate the gym, then built a home gym, then ate that too. Every protocol is real. 821 tests. Credential Guard bypass now has 3 tiers because one wasn't enough. DPAPI extraction, file carver, OPLOCK, EPM pipe resolution, and authenticated EPM TCP joined the party. The borrow checker needed therapy. Multiple sessions. |
-| `overthrone-reaper` | The Collector | AD enumeration - users, groups, computers, ACLs, delegations, GPOs, OUs, SPNs, trusts, LAPS (v1 + v2), GPP password decryption, **Snaffler module (configurable share crawling with pattern matching, 23 tests)**, **LAPS/gMSA-specific enumeration (276 lines, 12 tests)**, MSSQL instances, ADCS template enumeration, BloodHound JSON export, CSV export, **NTLM-to-TGT pipeline, NTLMv1 detection, full BH edge-type coverage (19 new variants)** | BloodHound's data collection arc but without Neo4j eating 4GB of RAM. Snaffler module audited and fixed. LAPS/gMSA purpose-built. NTLM hashes go straight to TGTs now. 202 tests. The Collector became a curator. |
-| `overthrone-hunter` | The Overachiever | Kerberoasting, AS-REP roasting, zero-knowledge username enumeration via Kerberos AS-REQ, auth coercion (PetitPotam, PrinterBug, DFSCoerce, ShadowCoerce, MS-EFSRPC), RBCD abuse, constrained/unconstrained delegation exploitation, ticket manipulation (.kirbi/.ccache conversion), inline hash cracking with embedded wordlist + rayon parallelism, **auto-crack loop, delegation chain automation (628 lines), ACL reasoning (439 lines), machine account harvesting (328 lines), smart wordlists (374 lines), NTLMv1 downgrade roast (496 lines), relay hash extraction (588 lines)** | The crate that did all its homework, extra credit, and the teacher's homework too. 225 tests. Zero stubs. Zero placeholders. Every attack works. This crate graduated top of its class, got a PhD, and came back to teach the other crates. |
+| `overthrone-core` | The Absolute Unit | Protocol engine (LDAP, Kerberos, SMB, NTLM, MS-DRSR, MSSQL, DNS, Registry, PKINIT), attack graph with Dijkstra pathfinding, port scanner, full ADCS exploitation (ESC1-ESC16), crypto primitives (AES-CTS, RC4, HMAC, MD4, DPAPI, ticket crypto, GPP decryption), C2 integration (Sliver, Havoc, Cobalt Strike), plugin system (native DLL + WASM via wasmtime), remote execution (PsExec, SmbExec, WmiExec, WinRM, AtExec), interactive shell abstraction, secretsdump, RID cycling, **EDR evasion (ntdll unhooking, ETW abolition, sleep masking, syscall resurrection), Credential Guard bypass (3-tier: ALPC/process-memory/WDigest), DPAPI masterkey extraction, file-format carver (docx/xlsx/etc), raw asm! syscalls with DynamicSyscallStub, SMB OPLOCK hijacking, Azure AD / Entra ID hybrid attack depth (8 ops), EPM pipe resolution (resolve_uuid_via_epm_pipe), Authenticated EPM TCP (resolve_uuid_via_epm_tcp_auth)** | The absolute unit that ate the gym, then built a home gym, then ate that too. Every protocol is real. 1,362 tests. Credential Guard bypass now has 3 tiers because one wasn't enough. DPAPI extraction, file carver, OPLOCK, EPM pipe resolution, and authenticated EPM TCP joined the party. The borrow checker needed therapy. Multiple sessions. |
+| `overthrone-reaper` | The Collector | AD enumeration - users, groups, computers, ACLs, delegations, GPOs, OUs, SPNs, trusts, LAPS (v1 + v2), GPP password decryption, **Snaffler module (configurable share crawling with pattern matching, 23 tests)**, **LAPS/gMSA-specific enumeration (276 lines, 12 tests)**, MSSQL instances, ADCS template enumeration, BloodHound JSON export, CSV export, **NTLM-to-TGT pipeline, NTLMv1 detection, full BH edge-type coverage (19 new variants)** | BloodHound's data collection arc but without Neo4j eating 4GB of RAM. Snaffler module audited and fixed. LAPS/gMSA purpose-built. NTLM hashes go straight to TGTs now. 249 tests. The Collector became a curator. |
+| `overthrone-hunter` | The Overachiever | Kerberoasting, AS-REP roasting, zero-knowledge username enumeration via Kerberos AS-REQ, auth coercion (PetitPotam, PrinterBug, DFSCoerce, ShadowCoerce, MS-EFSRPC), RBCD abuse, constrained/unconstrained delegation exploitation, ticket manipulation (.kirbi/.ccache conversion), inline hash cracking with embedded wordlist + rayon parallelism, **auto-crack loop, delegation chain automation (628 lines), ACL reasoning (439 lines), machine account harvesting (328 lines), smart wordlists (374 lines), NTLMv1 downgrade roast (496 lines), relay hash extraction (588 lines)** | The crate that did all its homework, extra credit, and the teacher's homework too. 159 tests. Zero stubs. Zero placeholders. Every attack works. This crate graduated top of its class, got a PhD, and came back to teach the other crates. |
 | `overthrone-crawler` | The Explorer | Cross-domain trust mapping, inter-realm TGT forging, SID filter analysis, PAM trust detection, MSSQL linked server crawling, foreign trust LDAP enumeration (users, groups, computers, SPNs, ACLs across trust boundaries), cross-domain escalation planning, **TCP source-port rotation (PortRotator, 12 tests), JA3/JA4 TLS fingerprint randomization (9 tests), SMB OPLOCK hijacking (3 tests), Responder integration (CrawlerResponder, 9 tests)** | Used to have 5 functions that all returned "not implemented." Now `foreign.rs` is 25KB of real cross-trust LDAP queries, AND the missing gaps got filled. Source-port rotation, JA3/JA4, OPLOCK, and Responder all done. 121 tests. ALL GAPS CLOSED. |
-| `overthrone-forge` | The Blacksmith | Golden/Silver/Diamond/Sapphire ticket forging with full PAC construction, Enhanced Diamond (KDC checksum preservation), Bronze Bit (CVE-2020-17049), DCSync per-user extraction via MS-DRSR, Shadow Credentials (msDS-KeyCredentialLink + PKINIT auth), ACL backdoors via DACL modification, Skeleton Key orchestration via SMB/SVCCTL/PKINIT, DSRM backdoor via remote registry, forensic cleanup, **ADCS Dispatcher (ESC1-9 orchestration, 1,147 lines, 9 tests), S4U2Self with PKINIT chain, AS-REP-to-TGT pipeline, PKINIT-keyed InterRealmTgt + SkeletonKey, MS-WCCE DCOM (30 tests)** | Golden Tickets? Forged. Silver? Minted. Diamond? Polished. Sapphire? Cut. Bronze Bit? Bent. ADCS dispatcher orchestrates ESC1-9 automatically. PKINIT-keyed everything. S4U2Self with certificates. MS-WCCE DCOM direct enrollment. 17 ForgeAction variants. 103 tests. The forge is now a factory. |
-| `overthrone-pilot` | The Strategist | Autonomous attack planning from graph data, step-by-step execution with rollback, adaptive strategy, Q-Learning RL engine (compiled by default), goal-based planning, YAML playbook engine, interactive wizard mode (`ovt wizard`), full kill-chain orchestration, live pipeline visualization, per-step Q-state/decision/reward readout, 9-section final report, **Hostile-DC detection (dc_verify.rs, 5 checks), Session management CLI (ovt session, 7 actions, 12 tests), WizardSession::new_with_state() for skip-Enumerate resume, Coercion cred passthrough** | The "hold my beer" engine. Now with session management - list/show/info/delete/clean/path/stats. Hostile-DC detection keeps you from trusting the enemy. `new_with_state()` skips enumeration on resume. 105 tests. Plans, adapts, executes, explains itself, cleans up, and files your paperwork. All without ever mentioning the words "auto-pwn." |
-| `overthrone-relay` | The Interceptor | NTLM relay engine (SMB->LDAP, HTTP->SMB, mix and match), LLMNR/NBT-NS/mDNS poisoner, network poisoner with stealth controls, ADCS-specific relay (ESC8), Exchange relay (CVE-2024-21410 with EPA bypass), SMB signing awareness (pre-flight check), LDAP signing bypass (CVE-2019-1040 Drop the MIC), **HTTP->SMB asymmetric relay (360 lines, 13 tests), IPv6 transport (16 tests), mTLS/TLS verification mode (TlsVerificationMode, 22 tests), Channel binding validation (CbtMode), Auto-trigger coercion with CoerceCreds + ShadowCoerce, DCE/RPC signature stripping, SOCKS5 proxy output** | Born complete. Stayed complete. Added HTTP->SMB asymmetric relay, IPv6, mTLS verification, auto-coercion, DCE/RPC stripping, and SOCKS5 just because. 165 tests. Responder.py walked so this crate could sprint, then it learned to fly, then it built an airplane. |
-| `overthrone-scribe` | The Chronicler | Report generation - Markdown, JSON, PDF. MITRE ATT&CK mapping, mitigation recommendations, attack narrative prose, session recording, **timeline view, evidence hashing (sha256), operator attribution (OperatorMetadata), findings-population path (auto_generate_findings made pub)** | Turns "I hacked everything" into "here's why you should pay us." All three formats work. PDF renders actual content. Timeline view, evidence integrity, and operator attribution added. 54 tests. The paperwork is immaculate. |
+| `overthrone-forge` | The Blacksmith | Golden/Silver/Diamond/Sapphire ticket forging with full PAC construction, Enhanced Diamond (KDC checksum preservation), Bronze Bit (CVE-2020-17049), DCSync per-user extraction via MS-DRSR, Shadow Credentials (msDS-KeyCredentialLink + PKINIT auth), ACL backdoors via DACL modification, Skeleton Key orchestration via SMB/SVCCTL/PKINIT, DSRM backdoor via remote registry, forensic cleanup, **ADCS Dispatcher (ESC1-9 orchestration, 1,147 lines, 9 tests), S4U2Self with PKINIT chain, AS-REP-to-TGT pipeline, PKINIT-keyed InterRealmTgt + SkeletonKey, MS-WCCE DCOM (30 tests)** | Golden Tickets? Forged. Silver? Minted. Diamond? Polished. Sapphire? Cut. Bronze Bit? Bent. ADCS dispatcher orchestrates ESC1-9 automatically. PKINIT-keyed everything. S4U2Self with certificates. MS-WCCE DCOM direct enrollment. 17 ForgeAction variants. 107 tests. The forge is now a factory. |
+| `overthrone-pilot` | The Strategist | Autonomous attack planning from graph data, step-by-step execution with rollback, adaptive strategy, Q-Learning RL engine (compiled by default), goal-based planning, YAML playbook engine, interactive wizard mode (`ovt wizard`), full kill-chain orchestration, live pipeline visualization, per-step Q-state/decision/reward readout, 9-section final report, **Hostile-DC detection (dc_verify.rs, 5 checks), Session management CLI (ovt session, 7 actions, 12 tests), WizardSession::new_with_state() for skip-Enumerate resume, Coercion cred passthrough** | The "hold my beer" engine. Now with session management - list/show/info/delete/clean/path/stats. Hostile-DC detection keeps you from trusting the enemy. `new_with_state()` skips enumeration on resume. 121 tests. Plans, adapts, executes, explains itself, cleans up, and files your paperwork. All without ever mentioning the words "auto-pwn." |
+| `overthrone-relay` | The Interceptor | NTLM relay engine (SMB->LDAP, HTTP->SMB, mix and match), LLMNR/NBT-NS/mDNS poisoner, network poisoner with stealth controls, ADCS-specific relay (ESC8), Exchange relay (CVE-2024-21410 with EPA bypass), SMB signing awareness (pre-flight check), LDAP signing bypass (CVE-2019-1040 Drop the MIC), **HTTP->SMB asymmetric relay (360 lines, 13 tests), IPv6 transport (16 tests), mTLS/TLS verification mode (TlsVerificationMode, 22 tests), Channel binding validation (CbtMode), Auto-trigger coercion with CoerceCreds + ShadowCoerce, DCE/RPC signature stripping, SOCKS5 proxy output** | Born complete. Stayed complete. Added HTTP->SMB asymmetric relay, IPv6, mTLS verification, auto-coercion, DCE/RPC stripping, and SOCKS5 just because. 284 tests. Responder.py walked so this crate could sprint, then it learned to fly, then it built an airplane. |
+| `overthrone-scribe` | The Chronicler | Report generation - Markdown, JSON, PDF. MITRE ATT&CK mapping, mitigation recommendations, attack narrative prose, session recording, **timeline view, evidence hashing (sha256), operator attribution (OperatorMetadata), findings-population path (auto_generate_findings made pub)** | Turns "I hacked everything" into "here's why you should pay us." All three formats work. PDF renders actual content. Timeline view, evidence integrity, and operator attribution added. 73 tests. The paperwork is immaculate. |
 | `overthrone-cli` | The Interface | CLI binary with Clap subcommands, interactive REPL shell with rustyline (command completion, history, context-aware prompts, 3,263 lines), TUI with ratatui (live attack graph visualization, local BloodHound JSON viewer, session panels, logs, crawler integration), **TUI Wizard (click-based module selection with mouse support, 76 modules, 11 categories including AMSI/EDR, PowerUpSQL, PowerView, input forms)**, wizard mode, doctor command, C2 implant deploy, PDF/Markdown/JSON report output, **Config file loading (TOML XDG-style, 1,111 lines, 39 tests), Profile system (9 subcommands, 31 tests, OT_CONFIG/OT_PROFILE env), Session management subcommand (7 actions), --dry-run, --output-format json, --downgrade-rc4 flag** | The interactive shell alone is 3,263 lines. Config system with TOML + XDG + env vars. Profile system for named configurations. Session subcommand. 7 TUI modules (including TUI Wizard). Zero `unreachable!()` calls. The banner ASCII art is still *chef's kiss*. `auto-pwn` command graduated to `ovt wizard`. Same kill chain, fewer edge cases. TUI Wizard adds mouse-based module selection -- click to attack. |
-| `overthrone-viewer` | The Window | Browser-based graph GUI served locally. D3.js migrated to Three.js (GPU-accelerated WebGL). Node search, path finder, detail panels with ACE/ACL guidance, stats, blank-first search/chunk render with render budgets (50-ALL). mTLS client cert support. Multi-user sessions with per-user rate limits. CSRF middleware. Auth always-on. Random credentials default. Non-loopback TLS enforcement. | When you want BloodHound vibes in a browser tab, but with GPU acceleration and no Neo4j. Three.js migration gave it superpowers. Auth, rate limits, mTLS, and CSRF make it production-safe. 31 tests. No WebSocket yet (you still have to refresh), but everything else is there. |
+| `overthrone-viewer` | The Window | Browser-based graph GUI served locally. D3.js migrated to Three.js (GPU-accelerated WebGL). Node search, path finder, detail panels with ACE/ACL guidance, stats, blank-first search/chunk render with render budgets (50-ALL). mTLS client cert support. Multi-user sessions with per-user rate limits. CSRF middleware. Auth always-on. Random credentials default. Non-loopback TLS enforcement. | When you want BloodHound vibes in a browser tab, but with GPU acceleration and no Neo4j. Three.js migration gave it superpowers. Auth, rate limits, mTLS, CSRF, and live WebSocket notifications make it production-safe. 36 tests. |
 
 ### The Crate Report Card
 
 These are real numbers from `cargo test --workspace --lib`. No rounding up.
 
 ```
-overthrone-core     ████████████████████░  99%  1107 tests. EDR evasion (ntdll unhooking, ETW abolition, sleep
+overthrone-core     ████████████████████░  99%  1,362 tests. EDR evasion (ntdll unhooking, ETW abolition, sleep
                                                      masking, syscall resurrection), Credential Guard multi-signal
                                                      detection (3-tier: ALPC/process-memory/WDigest), DPAPI extraction,
                                                      file carver, Azure AD ops (8 total), SMB OPLOCK. Still hungry.
 
-overthrone-reaper   ████████████████████░  99%  243 tests. Snaffler audit done (SnafflerConfig, CSV export, 23
+overthrone-reaper   ████████████████████░  99%  249 tests. Snaffler audit done (SnafflerConfig, CSV export, 23
                                                      tests). LAPS/gMSA enumeration purpose-built (276 lines, 12 tests).
                                                      NTLM->TGT pipeline, GPP full, BH edge coverage, NTLMv1 detection.
 
-overthrone-hunter   █████████████████████  100%  225 tests. All 8 modules complete. Auto-crack, delegation chains,
+overthrone-hunter   █████████████████████  100%  159 tests. New CVE-2026-118148 sMSA hijack and CVE-2026-70229
+                                                     LDAP signing bypass modules. Auto-crack, delegation chains,
                                                      ACL reasoning, machine harvesting, smart wordlists, NTLMv1 downgrade,
                                                      relay hash extraction. The overachiever.
 
 overthrone-crawler  █████████████████████  100%  121 tests. ALL gaps closed: TCP source-port rotation (PortRotator,
                                                      12 tests), JA3/JA4 TLS fingerprint randomization (9 tests), SMB
-                                                     OPLOCK hijacking (3 tests), Responder integration (9 tests). 
+                                                     OPLOCK hijacking (3 tests), Responder integration (9 tests).
 
 overthrone-forge    ████████████████████░  99%  107 tests. ADCS dispatcher (1,147 lines, ESC1-9 orchestration, 9
                                                      tests). PKINIT-keyed golden/silver/diamond/interrealm/skeleton.
                                                      S4U2Self with PKINIT chain. AS-REP->TGT pipeline. MS-WCCE DCOM (30
                                                      tests). 17 ForgeAction variants.
 
-overthrone-pilot    ████████████████████░  99%  110 tests. Session management CLI (ovt session, 7 actions, 12
+overthrone-pilot    ████████████████████░  99%  121 tests. Session management CLI (ovt session, 7 actions, 12
                                                      tests). WizardSession::new_with_state() for resume. Hostile-DC
                                                      detection (dc_verify.rs, 5 checks). Q-learner with policy/lockout
                                                      awareness.
 
-overthrone-relay    █████████████████████  100%  128 tests. HTTP->SMB asymmetric relay (13 tests). IPv6 transport
+overthrone-relay    █████████████████████  100%  284 tests. HTTP->SMB asymmetric relay (13 tests). IPv6 transport
                                                      (16 tests). mTLS/TLS verification mode (22 tests). Channel binding
                                                      validation. Auto-trigger coercion with Creds passthrough +
                                                      ShadowCoerce. Exchange relay (CVE-2024-21410, EPA bypass).
@@ -332,152 +333,15 @@ overthrone-scribe   ████████████████████
                                                      operator attribution, findings-population path. PDF, Markdown, JSON
                                                      all wired to CLI.
 
-overthrone-cli      ████████████████████░  98%  6,333+ lines. Config file loading (TOML, XDG-style, 39 tests).
+overthrone-cli      ████████████████████░  98%  121 bin tests. 6,333+ lines. Config file loading (TOML, XDG-style, 39 tests).
                                                      Profile system (9 subcommands, 31 tests). Interactive shell REPL
                                                      (3,263 lines, rustyline). TUI with 6 modules. Session subcommand
                                                      (7 actions). --help doesn't lie anymore.
 
-overthrone-viewer   ████████████████████░  99%  34 tests. Browser-based graph GUI with Three.js GPU acceleration.
+overthrone-viewer   ████████████████████░  99%  36 tests. Browser-based graph GUI with Three.js GPU acceleration.
                                                      Node search, path finder, detail panels. mTLS, auth, CSRF,
                                                      rate limiting. Non-loopback TLS enforcement.
 ```
-
-## What's Still Cooking (The Backlog)
-
-Every project has a backlog. Ours just got a whole lot smaller. Split into two honest tables: what's shipped, and what's genuinely still on the stove. No marketing spin. The shipped table is longer. We're proud.
-
-### ✅ Shipped - Graduated from Backlog
-
-The items below used to be `todo!()`. They are now real code. Some of them took longer than we'd like to admit. All of them work.
-
-| What | Where | Notes |
-|---|---|---|
-| **SMB2 packet signing** | `core/src/proto/smb2.rs` | HMAC-SHA256 over every post-session-setup packet. `sign_required` negotiated from server SecurityMode. 9 call sites updated. The packets are wearing seatbelts now. |
-| **Kerberos SPNEGO auth** | `core/src/proto/smb2.rs`, `kerberos.rs` | Proper AP-REQ wrapped in SPNEGO NegTokenInit. `connect_with_ticket()` on Linux no longer falls back to a broken NTLM hash. Real Kerberos or nothing. |
-| **Cross-domain TGT referral** | `core/src/proto/kerberos.rs` | 2-hop referral loop in `request_tgt()`. Follows `KDC_ERR_WRONG_REALM` redirects to the right KDC via DNS SRV. Cross-forest attacks no longer require manual realm wrangling. |
-| **WmiExec Linux guard** | `core/src/exec/wmiexec.rs` | `#[cfg(not(windows))]` returns a clear error instead of silently failing or panicking. `auto_exec()` skips WmiExec entirely on Linux. Use PsExec. It's fine. |
-| **Clock skew check in `ovt doctor`** | `cli/src/commands/doctor.rs` | Anonymous LDAP bind to RootDSE, reads `currentTime`, diffs against local clock. Fails loud if drift > 5 min (Kerberos will reject you before you even start). |
-| **ADCS ESC1 + ESC6** | `core/src/adcs/esc{1,6}.rs` | Full exploiters - SAN UPN abuse, CSR, enrollment, hash extraction, EDITF flag abuse. |
-| **LDAP signing bypass** | `relay/src/relay.rs` | CVE-2019-1040 "Drop the MIC" - strips SIGN/SEAL/ALWAYS_SIGN from CHALLENGE before victim sees it, zeroes MIC in AUTHENTICATE. Post-relay LDAP operations work on the relayed session. |
-| **WASM plugin system** | `core/src/plugin/loader.rs` | State persistence, manifest section parsing, `allocate()` export support, `fn_free` fallback. WASM plugins have long-term memory now. |
-| **CLI PDF + C2 + TUI wiring** | `cli/src/commands_impl.rs`, `tui/runner.rs` | PDF reports, C2 implant deploy, TUI crawler - all actually call real code now. |
-| **WinRM Windows output** | `core/src/exec/winrm/windows.rs` | `WSManReceiveShellOutput` loop collects real output. |
-| **Session resume + TOML config** | `cli/src/main.rs`, `pilot/src/runner.rs` | `--resume <file>` picks up mid-chain. `--config <file>` loads DC, domain, auth, stealth, jitter from TOML. |
-| **Credential Vault** | `core/src/lib.rs` (`CredStore`) | Thread-safe, privilege-ranked (DA > EA > Local Admin > Service > User), surfaced in the final wizard report. |
-| **OPSEC Noise Gate** | `pilot/src/runner.rs` | `--stealth` caps the noise budget at `Medium`. High/Critical-noise steps are skipped and logged. |
-| **Skeleton Key native DLL** | `tools/skeleton_key/`, `core/src/postex/skeleton_key_dll.rs` | 92KB x64 MSVC-compiled DLL with `MsvpPasswordValidate` hook. Embedded as Rust const bytes. Exports: Enable/Disable/IsActive. |
-| **EDR Evasion Module** | `core/src/postex/edr_bypass.rs` | 1,575-line next-gen stealth: EDR detection (22 vendors), ntdll unhooking, ETW abolition, syscall resurrection, sleep masking. |
-| **Credential Guard Remote Detection** | `core/src/postex/cg_check.rs` | Multi-signal CG detection: SMB registry + WMI + LDAP + heuristic weighted voting. Windows-2025-aware. |
-| **Azure AD / Entra ID Hybrid Operations** | `core/src/azure_ad.rs` | 8 total Azure AD attack operations including ManagedIdentityToken, EntraConnectExtract, AppRegistrationAbuse, DeviceCodePhish. |
-| **Exchange NTLM Relay** | `relay/src/exchange.rs` | CVE-2024-21410: NTLM relay to MAPI-over-HTTP and EWS endpoints with EPA bypass. |
-| **TCP source-port rotation** | `crawler/src/pacing.rs` | `PortRotator` with atomic round-robin, `connect_with_source_port()`, `connect_with_rotation()` fallback. No admin needed (ports >= 1024). 12 tests. |
-| **JA3/JA4 TLS fingerprint randomization** | `crawler/src/tls_fingerprint.rs` | `TlsFingerprintConfig` with cipher/group randomization. Danger + verified config builders. Feature-gated. 9 tests. |
-| **SMB OPLOCK hijacking** | `core/src/proto/smb2.rs`, `crawler/src/oplock.rs` | `create_with_oplock()`/`wait_for_oplock_break()`/`acknowledge_oplock_break()` in SMB2. `OplockConfig`/`OplockLevel`/`OplockSession` in crawler. |
-| **Responder integration** | `crawler/src/responder.rs` | `CrawlerResponder` wraps relay Poisoner + Responder. CLI `--poison-ip`/`--respond` on `ovt move`. Feature-gated. 9 tests. |
-| **Snaffler module audit** | `reaper/src/snaffler.rs` | `SnafflerConfig`, `SnaffleFinding`, CSV export, SMB error handling fixed, tests expanded 11->23. |
-| **LAPS/gMSA enumeration** | `reaper/src/laps_gmsa.rs` | Purpose-built enumeration for LAPS passwords and gMSA account secrets. 276 lines, 12 tests. |
-| **HTTP->SMB asymmetric relay** | `relay/src/http_asymmetric.rs` | Full HTTP request capture and replay. `CapturedHttpRequest`, `HttpAsymmetricRelay`. 13 tests. |
-| **IPv6 transport** | `relay/src/utils.rs` | `bind_tcp_listener_async/sync` helpers, centralized `format_addr()`. 16 IPv6 tests. |
-| **mTLS / TLS verification mode** | `relay/src/tls.rs` | `TlsVerificationMode` (AcceptAll/VerifyServerCert), `TlsConfig` struct, `--tls-verify` CLI flag on all relay subcommands. 22 tests. |
-| **Auto-trigger coercion** | `relay/src/lib.rs` | `auto_coerce()` with `CoerceCreds` passthrough, ShadowCoerce (WebDAV), `wait_for_listener_ready()`. |
-| **CLI config file loading** | `cli/src/cli_config.rs` | TOML XDG-style config, 1111 lines, 39 tests. `ovt config` subcommand with 8 actions. |
-| **CLI profile system** | `cli/src/cli_config.rs` | Named profiles, `OT_CONFIG`/`OT_PROFILE` env support, 9 subcommands, 31 tests. |
-| **Interactive shell (REPL)** | `cli/src/interactive_shell.rs` | 3263 lines, rustyline, tab completion, forge modules, WinRM/SMB/WMI shell types. |
-| **Session management CLI** | `pilot/src/session.rs`, `cli/src/commands/session.rs` | `ovt session` with 7 actions (list/show/info/delete/clean/path/stats). `--from-session` wired to wizard. |
-| **Sapphire Ticket** | `forge/src/sapphire.rs` | Legitimate TGT -> S4U2Self -> decrypt -> extract KDC-issued PAC -> forge new TGT with krbtgt encryption. |
-| **Enhanced Diamond** | `forge/src/diamond.rs` | Parses legitimate PAC, preserves KDC checksum (type 7). KDC_ISSUED indicator survives. |
-| **ADCS Dispatcher** | `forge/src/adcs_dispatcher.rs` | 1147 lines, ESC1-9 orchestration, Auto mode (ESC1->ESC6->ESC9). 9 tests. |
-| **S4U2Self with PKINIT Chain** | `forge/src/s4u2self_pkinit.rs` | Certificate-based S4U2Self delegation. `ForgeAction::S4u2SelfPkinit`. |
-| **AS-REP to TGT Pipeline** | `forge/src/runner.rs` | `ForgeAction::AsRepToTgt` takes cracked AS-REP passwords, requests real TGTs from KDC. |
-| **PKINIT-keyed InterRealmTgt + SkeletonKey** | `forge/src/interrealm.rs`, `forge/src/skeleton.rs` | PKINIT session key as trust key for cross-realm TGT forging and SMB auth for skeleton key. |
-| **MS-WCCE DCOM (ESC8)** | `forge/src/ms_wcce_dcom.rs` | Full DCOM activation path for ICertRequest remote enrollment. 30 tests. |
-| **Credential Guard bypass** | `core/src/postex/lsaiso.rs` | 3-tier: ALPC -> process memory via raw syscalls -> WDigest fallback. 1762 lines, 25 tests. |
-| **DPAPI masterkey extraction** | `core/src/postex/dpapi_extract.rs` | Masterkey decryption from lsass, offline decryption support. 447 lines, 21 tests. |
-| **File-format-aware carver** | `core/src/postex/file_carver.rs` | Carves secrets from docx/xlsx/etc. 720 lines. |
-| **DCE/RPC signature stripping** | `core/src/proto/ntlm.rs` | `strip_dce_rpc_signature` -- strips NTLM auth verifier from DCE/RPC request PDUs. 10 tests. |
-| **WS2025 SMB2 IOCTL buffer overflow fix** | `core/src/proto/smb2.rs` | STATUS_BUFFER_OVERFLOW retry now uses full `max_transact_size` instead of re-capping to 65536. DCSync/SAMR/LSARPC responses >64KB now work on WS2025. |
-| **NTLMv2 domain uppercasing fix** | `core/src/proto/smb2.rs` | Both username AND domain now uppercased per MS-NLMP §3.3.2. Fixes mixed-case domain PtH failures. |
-| **SMB signing failure counter** | `core/src/proto/smb2.rs` | Signing failures use atomic counter with threshold of 3 (was: permanently disabled on first failure). Prevents session corruption from transient errors. |
-| **cmd.exe metacharacter escaping** | `core/src/exec/smbexec.rs` | Now escapes `%`, `!`, `(`, `)`, `\r`, `\n` in addition to `^`, `&`, `|`, `<`, `>`, `"`. Prevents command injection. |
-| **WMIExec output file collision fix** | `core/src/exec/wmiexec.rs` | Output filename includes millisecond timestamp + random ID. Prevents collisions from concurrent commands. |
-| **LDAP SASL NTLM NetBIOS domain detection** | `core/src/proto/ldap.rs` | Extracts NetBIOS domain from server challenge target_info (AvId=2) instead of using caller-provided FQDN. Fixes WS2025 rc=49 errors. |
-| **Kerberos UDP KDC exchange** | `core/src/proto/kerberos.rs` | KDC UDP exchange enabled for messages ≤1280 bytes with TCP fallback. Per RFC 4120 §5.2. Works on WS2022/2025 KDCs that load-balance via UDP. |
-| **SMB2 directory listing buffer over-read fix** | `core/src/proto/smb2.rs` | `parse_file_directory_info` validates NextEntryOffset is forward-progressing and within buffer bounds. Prevents infinite loops from corrupted responses. |
-| **IOCTL STATUS_PENDING retry enhancement** | `core/src/proto/smb2.rs` | Retries increased to 7 with exponential backoff (1s→2s→4s→6s→8s) for loaded DCs. PSExec/SMBExec no longer fail on busy WS2025 DCs. |
-| **LDAP connection timeout increase** | `core/src/proto/ldap.rs` | Timeout increased from 10s to 30s for large forests with Entra Connect Sync. |
-| **NTLMv2 MsvAvTargetName fallback** | `core/src/proto/smb2.rs` | TargetName fallback chain: AvId=3 (DnsHostName) → AvId=1 (NbComputerName) → AvId=5 (DnsDomainName). Fixes SPN validation on WS2025. |
-| **SMB session cleanup logging** | `core/src/proto/smb2.rs` | `Drop` impl for `Smb2Connection` logs session/tree IDs for debugging stale sessions on DCs. |
-| **SecretsDump boot key ControlSet fallback** | `core/src/proto/secretsdump.rs` | Boot key extraction tries all ControlSetNNN (001-016) if the active one fails. Handles corrupted/restored registry hives. |
-| **SMB negotiate order optimization** | `core/src/proto/smb2.rs` | Now tries 3.0.2 first (works on 95% of envs), falls back to 3.1.1. Eliminates double TCP connect overhead for pre-3.1.1 environments. |
-| **SMB connect timeout for WAN** | `core/src/proto/smb2.rs` | New `connect_with_timeout(target, port, timeout_secs)` method. Default increased from 10s to 15s. Supports high-latency WAN/VPN links. |
-| **SMB2 signing auto-detection** | `core/src/proto/smb2.rs` | `SigningVariant` models AES-CMAC/GCM x v1/v1-preauth combos; `recv_verified()` probes all candidates and pins the winner per session. WS2022/WS2025 GCM-announced-but-CMAC-signed quirk handled automatically. `ovt smb sign-diag` dumps per-candidate signing keys. |
-| **ZeroLogon (CVE-2020-1472)** | `core/src/proto/netlogon.rs` | dirkjanm-exact wire format: `DC$` account, SecureChannelType 6, flags `0x212fffff`, NetrServerPasswordSet2 opnum 30. `check` / 1/256 `probe` / destructive `exploit` with `--force` gate + restore guidance. `ovt zerologon`. |
-| **PrintNightmare (CVE-2021-1675/34527)** | `core/src/proto/printnightmare.rs` | ly4k-exact wire format: RpcAddPrinterDriverEx opnum 89, EnumPrinterDrivers opnum 10 two-round probing, DeleteDriverEx opnum 84. Check-mode verdict classification (0x57 vulnerable vs 0x8001011B patched). `ovt printnightmare check/exploit/list/delete`. |
-| **NTLM leak artifacts (CVE-2025-24054)** | `core/src/proto/ntlm_leak.rs` | `.library-ms` / `.searchConnector-ms` / `.url` / `.website` / `.scf` / `.lnk` generators pointing at an attacker share. `ovt ntlm leak --unc \\ip\share`. 21 tests. |
-| **Sherlock 2026 KEV update** | `core/src/postex/sherlock.rs` | 6 new 2026 CVEs incl. CVE-2026-96951, CVE-2026-56155 (all CISA KEV). `actively_exploited` flag marks live threats regardless of KB state. 30-entry database, 24 tests. |
-| **smbserver.py parity** | `relay/src/smb_daemon.rs` | `SmbDaemonMode::FileShare` serves a local directory over SMB2 (`ovt ntlm smb-daemon --share-root ./payloads --share-name payloads`) while still capturing credentials on every session setup. Directory creation (`FILE_OPEN_IF`) + file read/write. Raw TCP integration test drives a real SMB2 client end-to-end. |
-| **Kerberos capture (krbrelayx parity)** | `relay/src/krb_capture.rs` | SPNEGO/Kerberos TLV parsing inside SMB session-setup blobs: KRB5 mech detection, AP-REQ extraction, real realm/sname/etype/kvno/cipher parsing, `build_kirbi()` writing loadable `.kirbi` KRB-CRED files, `decrypt_ticket()` with a known long-term key. `ovt ntlm smb-daemon --krb5-capture --ticket-dir ./tickets [--krb-key <hex>]`. |
-| **SMTP + IMAP relay targets (ntlmrelayx parity)** | `relay/src/relay.rs` | `Protocol::Smtp` (EHLO -> AUTH NTLM -> 334/235 + mail-send over the relayed session with dot-stuffing) and `Protocol::Imap` (CAPABILITY -> AUTHENTICATE NTLM, empty + inline continuation styles, tagged OK/NO verdicts). `smtp://` and `imap://` target prefixes with 25/587 and 143 defaults. 9 mock-server tests total. |
-| **Standalone ticket description** | `crates/overthrone-cli` | `ovt ticket --ticket <kirbi|ccache|raw> --format json|human` parses tickets offline (realm, sname, etypes, kvno, times, expiry status, TGT detection); `ovt kerberos describe` unchanged. |
-| **Event log operations** | `core/src/proto/even.rs` | `ovt events clear` / `ovt events backup` via `ElfrClearLogFileW` (opnum 7) and `ElfrBackupEventLogW` (opnum 9) on `\pipe\eventlog` -- log truncate/backup as SYSTEM. |
-| **Kerberos relay (krbrelayx `--relay` parity)** | `relay/src/krb_relay.rs` | Captured SMB AP-REQ tickets are SPNEGO-unwrapped and re-wrapped onto an LDAP or HTTP target (`relay_kerberos_to_ldap()` / `relay_kerberos_to_http()`), turning stolen machine TGTs into working sessions. `ovt ntlm smb-daemon --krb-relay ldap://DC:389` (implies `--krb5-capture`). |
-| **ADWS / WS-Trust enumeration (soaphound parity)** | `core/src/proto/adws.rs`, `cli/src/commands/adws.rs` | AD enumeration over TCP 9389 with NTLM BinaryExchange -- works where LDAP is hardened (signed-bind enforcement, LDAPS-only policies, firewall drops 389/636 but leaves 9389 open). `ovt adws enum` / `ovt adws search` with arbitrary LDAP filters, pull paging, JSON output. |
-| **Scenario playbook (`ovt playbook`)** | `cli/src/commands/playbook.rs` | 26 built-in recipes (recon, kerberoast, dcsync, golden, rbcd, samname, zerologon, printnightmare, certifried, adcs, relay, unconstrained, offline-dump, relay-to-da...) with per-step verified commands + OPSEC notes. Aliased `ovt cheatsheet`; case-insensitive name matching. |
-| **LSA DPAPI key decode** | `core/src/proto/secretsdump.rs`, `core/src/crypto/dpapi.rs` | SECURITY hive LSA secret parsing decodes `G$DPAPI_MACHINE_KEY` / `G$DPAPI_USER_KEY` / `G$BCKKEYLINK` into `DpapiKeyRecord`s -- the DPAPI domain backup key chain for offline masterkey decryption (paired with `parse_masterkey_file_bytes()`). |
-| **HTML report export** | `reaper/src/export.rs` | `ExportFormat::Html` writes a standalone offline findings report (users / groups / computers / trusts) alongside the JSON/CSV/markdown/sarif exporters. |
-
-### ⚠️ Still Pending
-
-No sugarcoating. These are genuinely not done.
-
-| What | Why It Matters | Status | Notes |
-|---|---|---|---|
-| **Live DC integration tests** | "It compiles" and "it works against a real DC" are two very different sentences. | ❌ Ongoing | 86+ techniques verified against GOAD-Light WS2019 (kingslanding.sevenkingdoms.local). Continually expanding coverage — see technique table below for detailed per-technique status. |
-| **LDAP signing "Require" mode** | When the DC enforces `LdapServerIntegrity = 2`, the "Drop the MIC" technique isn't enough - the server demands signed LDAP messages for every operation. | ⚠️ Partial | Bypass works when policy is "Negotiate". When "Require", can't derive session key in relay scenario. `ovt doctor` tells you which mode the DC uses. |
-| **EDR evasion CLI integration** | `ovt edr assess` / `ovt edr evade` already wired via `EdrAction`. Library: `edr_bypass.rs` - 2,127 lines, 25 tests. | ✅ Wired | Fully integrated CLI. EDR assessment + stealth profile application. |
-| **CG check CLI integration** | Multi-signal CG detection (`ovt cg <target>`) already wired via `CgAction`. | ✅ Wired | Fully integrated CLI. Credential Guard detection with multiple signal sources. |
-| **4 Azure AD ops CLI** | All 8 Azure AD operations have CLI subcommands (Enum, SeamlessSso, GoldenSaml, PrtTheft, ManagedIdentityToken, EntraConnectExtract, AppRegistrationAbuse, DeviceCodePhish). | ✅ Wired | Library code exists for all 8, CLI wired for all 8. SeamlessSSO/GoldenSAML need end-to-end flow testing. |
-| **Exchange relay CLI** | Exchange relay (`ovt ntlm exchange`) already wired in CLI relay subsystem. | ✅ Wired | Fully integrated with `--tls-verify` and `--tls-cert`/`--tls-key` flags. |
-| **SMBDaemon** | Dedicated SMB server with credential capture (Responder alternative), plus smbserver.py file-share mode and krbrelayx-style Kerberos capture. | ✅ Wired | `ovt ntlm smb-daemon`: `--share-root`/`--share-name` hosts a real share; `--krb5-capture --ticket-dir` writes `.kirbi` files (`--krb-key` decrypts inline). |
-| **WmiExec on Linux/macOS** | WMI requires DCOM which requires Windows COM infrastructure. | ❌ Windows only | Use `--method psexec` or `--method smbexec` on Linux. |
-| **Azure AD Seamless SSO + Golden SAML** | Full Azure AD Kerberos/SAML integration - the big cloud-AD gap. | ❌ Not yet | Azure AD ops exist but no full Seamless SSO or Golden SAML end-to-end flows. |
-
-## Does It Actually Work?
-
-Yes. Here's proof. One table. Every major feature. Every target OS you care about.
-
-| Attack / Feature | WS 2019 | WS 2022 | WS 2025 | CTF / HTB / THM | What it does |
-|---|:---:|:---:|:---:|:---:|---|
-| **LDAP enumeration** | ✅ | ✅ | ✅ | ✅ | Real LDAP bind → search → parse. Pulls users, groups, SPNs, ACLs, trusts, GPOs, LAPS, GPP. The DC will tell you everything. It can't help itself. |
-| **Kerberoast** | ✅ | ✅ | ✅ | ✅ | Real AS-REQ + TGS-REQ over TCP:88. Hashes drop into `./loot/` in correct `$krb5tgs$23$` hashcat format. Feed directly to hashcat, no cleanup needed. |
-| **AS-REP roast** | ✅ | ✅ | ✅ | ✅ | AS-REQ without pre-auth, captures enc-part, outputs `$krb5asrep$23$`. Your GPU will enjoy this. |
-| **Password spray** | ✅ | ✅ | ✅ | ✅ | Kerberos-based. Bails automatically after 3 `KDC_ERR_CLIENT_REVOKED` responses. Supports delay + jitter. Doesn't get you fired. Well, doesn't get *the accounts* locked. |
-| **Pass-the-Hash** | ✅ | ✅ | ✅ | ✅ | `--nt-hash` on any SMB/exec command. NTLMv2 over SMB2. The hash is the password. `Password123!` becomes optional. |
-| **SMB2 client** | ✅ | ✅ | ✅ | ✅ | Pure Rust SMB2 - negotiate, session setup, share enum, file read/write, admin check. WS 2025 requires outbound SMB signing by default, so Overthrone treats signing support as table stakes instead of a fun optional hat. |
-| **Remote exec - PsExec** | ✅ | ✅ | ✅ | ✅ | Real `svcctl` named pipe. Creates → starts → reads → deletes the service. 543 lines of legit service control manager abuse. |
-| **Remote exec - SmbExec** | ✅ | ✅ | ✅ | ✅ | Temp service + cmd.exe redirect → output via C$ share. Quieter than PsExec. |
-| **Remote exec - WMI/WinRM** | ✅ | ✅ | ✅ | ✅ | WMI via DCOM over SMB (❌ Windows only - use PsExec/SmbExec on Linux). WinRM via WSMan HTTP/5985. `--method auto` tries them all until something works. |
-| **DCSync** | ✅ | ✅ | ⚠️ | ✅ | MS-DRSR `DRSGetNCChanges` over named pipe or via VSS+SMB @GMT shadow copy read. WS 2019 GOAD-Light has DRSUAPI endpoint disabled but VSS @GMT path implemented as fallback. Also supports EPM pipe resolution (`resolve_uuid_via_epm_pipe`) and authenticated EPM TCP (`resolve_uuid_via_epm_tcp_auth`) for advanced transport discovery. |
-| **Golden Ticket** | ✅ | ✅ | ✅ | ✅ | Full PAC construction with `KERB_VALIDATION_INFO`, server + KDC checksums. Needs krbtgt hash. WS 2025 may need `FAST` armor depending on config. |
-| **Silver Ticket** | ✅ | ✅ | ✅ | ✅ | Forge a TGS for any service. No DC contact at all. Quieter than Golden, harder to detect. |
-| **Attack graph + path to DA** | ✅ | ✅ | ✅ | ✅ | Reverse Dijkstra from DA back to you. Shows the exact sequence of moves to go from zero to domain admin. Usually 3 hops. Always embarrassing for someone. |
-| **ADCS ESC1-ESC8** | ✅ | ✅ | ✅ | ✅ | Core certificate abuse chain (SAN/EA/template/CA ACL/web relay). WS 2025 ships tighter defaults (EPA/strong mapping), so validate first with `ovt adcs enum`. |
-| **ADCS ESC9-ESC13** | ✅ | ✅ | ✅ | ✅ | Advanced mapping/policy/CA key abuse paths are implemented (some are operator-guided depending on privileges and CA hardening). |
-| **ADCS CA cert LDAP** | ✅ | ✅ | ✅ | ✅ | `ovt adcs get-ca-cert` and `ovt adcs backup-ca` retrieve CA certificate from AD LDAP (Configuration NC). No DCOM/RPC needed. Works on WS2025. 897 bytes, `certutil -dump` verified. |
-| **NTLM relay** | ✅ | ✅ | ⚠️ | ✅ | LLMNR/NBT-NS/mDNS poisoner + relay engine (SMB→LDAP, HTTP→SMB, Exchange MAPI/EWS). SMB signing pre-flight check refuses relay when signing required. Exchange relay (CVE-2024-21410) with EPA bypass. LDAP signing bypass (CVE-2019-1040). WS 2025 LDAP signing required by default on new AD deployments; `ovt doctor` tells you what terrain you're on before you relay. |
-| **LAPS (v1 + v2)** | ✅ | ✅ | ✅ | ✅ | LAPS v1 reads `ms-Mcs-AdmPwd` in plaintext. LAPS v2 decrypts `msLAPS-EncryptedPassword` via DPAPI/AES-256-GCM. Both work. |
-| **GPP decrypt** | ✅ | ✅ | ✅ | ✅ | Microsoft literally shipped the AES key in their documentation. We use it. `cpassword` → plaintext, every time. Thanks, Microsoft. |
-| **RID cycling** | ✅ | ✅ | ✅ | ✅ | Enumerate users by RID even without valid creds (`--null-session`). Still works on misconfigured/legacy hosts. |
-| **Hash cracking** | ✅ | ✅ | ✅ | ✅ | Offline cracking engine built in. Embedded 10K wordlist + mask attacks (`?u?l?l?d?d?d?d`) + hybrid mode + rayon parallelism. No hashcat required. |
-| **SOCKS5 proxy / pivoting** | ✅ | ✅ | ✅ | ✅ | Full RFC 1928 SOCKS5 server on the compromised box. IPv4/IPv6/domain. Nothing extra needed on target. Pivot deeper into the network. |
-| **Forge + C2 + ADCS + MSSQL** | ✅ | ✅ | ✅ | ✅ | Diamond tickets, Shadow Creds, Cobalt Strike/Sliver/Havoc integration, MSSQL `xp_cmdshell`, SCCM abuse. It's all in there. |
-| **Skeleton Key (native DLL)** | ✅ | ✅ | ✅ | ✅ | 92KB x64 MSVC-compiled DLL embedded in binary. Reflective LSASS injection with `MsvpPasswordValidate` hook. Exports: Enable/Disable/IsActive. PatchGuard will notice. Credential Guard will block it. Everything else? Game over. |
-| **Wizard (guided kill chain)** | ✅ | ✅ | ✅ | ✅ | `ovt wizard` - interactive or headless, enumerates, graphs, roasts, cracks, escalates, persists, reports. Per-stage pause/approve, Q-learning decisions, session resume. Live kill-chain pipeline with credential tables and loot summary. Use `--no-pause` for full automation, `--stealth` on WS 2025 for quieter ops. |
-| **TUI Wizard (click-based)** | ✅ | ✅ | ✅ | ✅ | `ovt wizard --tui` - Full interactive TUI with mouse support. Click to select modules, fill in target config, watch execution. 76 modules across 11 categories including AMSI/EDR bypass, PowerUpSQL MSSQL audit, and PowerView recon. Arrow keys, scroll wheel, right-click to toggle. No typing required. |
-
-> ⚠️ = works, but WS 2025 security defaults are spicy: LDAP signing is required by default on new AD deployments, LDAP channel binding is audited/encouraged, SMB signing is required by default for outbound connections, and NTLM blocking exists to ruin relay goblin dreams. `ovt doctor` tells you what terrain you're standing on before you sprint into a wall.
-
-~210,000 lines of Rust across 10 crates (~230,000 total tracked source/doc/static lines). Zero Python wrappers. Minimal shell-outs where strictly needed. `cargo test --workspace --lib` exercises **2,247 library tests** across core, reaper, hunter, crawler, forge, relay, scribe, pilot, and viewer code paths, with integration tests covering graph, C2, module execution, and live DC infrastructure. The code is real. The protocols are real. Go break some labs.
 
 ## Commands
 
@@ -535,6 +399,8 @@ ovt dcshadow --target-dc DC01 --domain corp.local                   # DCShadow r
 ovt dcshadow --target-dc DC01 --domain corp.local --objects '[...]' # Push custom attribute changes
 ovt local-creds safety-katz                                          # Dump LSASS with SafetyKatz
 ovt local-creds all --all                                            # Run all dumpers, aggregate results
+ovt exploit smsa-hijack -H DC -d DOMAIN -u USER -p PASS --exploit   # CVE-2026-118148 sMSA link hijack
+ovt exploit ldap-signing-bypass -H DC -d DOMAIN -u USER -p PASS     # CVE-2026-70229 assessment
 ovt sherlock                                                         # Windows vuln enumeration (KB check)
 ovt sherlock --format json --cves CVE-2025-21333                    # Target specific CVEs in JSON
 ovt enum audit                                                       # Full enum coverage checklist
@@ -549,73 +415,75 @@ ovt completions bash                                                 # Shell tab
 
 The "ask nicely and receive everything" phase. Active Directory is the most oversharing protocol since your aunt discovered Facebook.
 
-| Feature | What it finds | Status |
-|---|---|---|
-| **Full LDAP enumeration** | Every user, computer, group, OU, and GPO in the domain. AD is surprisingly chatty with authenticated users. It's like a bartender who tells you everyone's secrets after one drink. | ✅ Done |
-| **Kerberoastable accounts** | Service accounts with SPNs. These are the ones with passwords that haven't been changed since someone thought "qwerty123" was secure. | ✅ Done |
-| **AS-REP roastable accounts** | Accounts that don't require pre-authentication. Someone literally unchecked a security checkbox. On purpose. In production. | ✅ Done |
-| **Domain trusts** | Parent/child, cross-forest, bidirectional. The map of "who trusts whom" and more importantly, "who shouldn't." | ✅ Done |
-| **ACL analysis** | GenericAll, WriteDACL, WriteOwner, AllExtendedRights, WriteSelf/AddSelf, CreateChild, Windows LAPS GUIDs, ADCS write/enroll paths, Shadow Creds, SPN writes, delegation writes, lockout/password-policy writes - the holy trinity went to college and came back with a terrifying friend group. | ✅ Done |
-| **Delegation discovery** | Unconstrained, constrained, resource-based. Delegation is AD's way of saying "I trust this computer to impersonate anyone." | ✅ Done |
-| **Password policy** | Lockout thresholds, complexity requirements, history. Know the rules before you break them. | ✅ Done |
-| **Account telemetry** | `badPwdCount`, `badPwdTime`, `lockoutTime`, logon count, password timestamps, and account expiry. This is what makes safe spray planning possible instead of vibes-based credential roulette. | ✅ Done |
-| **LAPS discovery** | LAPS v1 (plaintext ms-Mcs-AdmPwd) and LAPS v2 - including the encrypted variant (msLAPS-EncryptedPassword) via DPAPI/AES-256-GCM decryption. The DPAPI module finally exists. Hallelujah. | ✅ Full (v1 + v2 encrypted) |
-| **LAPS/gMSA enumeration** | Purpose-built `laps_gmsa.rs` (276 lines, 12 tests) - targets LAPS passwords and gMSA account secrets specifically. No more generic LDAP scraping. | ✅ Full |
-| **Snaffler module** | `snaffler.rs` - configurable share crawling with pattern matching (extensions/names/regex), severity scoring, CSV export, concurrent scanning. Audited and fixed. 23 tests. | ✅ Full |
-| **GPP Passwords** | Fetches GPP XML from SYSVOL over SMB, decrypts cpassword values. Microsoft published the AES key. In their documentation. On purpose. | ✅ Done |
-| **MSSQL Enumeration** | MSSQL instances, linked servers, xp_cmdshell. SQL Server: because every network needs a database with `sa:sa` credentials. | ✅ Full TDS client |
-| **ADCS Enumeration** | Certificate templates, enrollment services, CA permissions, vulnerable template identification. ADCS is the gift that keeps on giving (to attackers). | ✅ Done |
-| **BloodHound Export** | Export users, groups, computers, domains to BloodHound-compatible JSON. CSV and graph export too. | ✅ Done |
+| Feature | What it finds |
+|---|---|
+| **Full LDAP enumeration** | Every user, computer, group, OU, and GPO in the domain. AD is surprisingly chatty with authenticated users. It's like a bartender who tells you everyone's secrets after one drink. |
+| **Kerberoastable accounts** | Service accounts with SPNs. These are the ones with passwords that haven't been changed since someone thought "qwerty123" was secure. |
+| **AS-REP roastable accounts** | Accounts that don't require pre-authentication. Someone literally unchecked a security checkbox. On purpose. In production. |
+| **Domain trusts** | Parent/child, cross-forest, bidirectional. The map of "who trusts whom" and more importantly, "who shouldn't." |
+| **ACL analysis** | GenericAll, WriteDACL, WriteOwner, AllExtendedRights, WriteSelf/AddSelf, CreateChild, Windows LAPS GUIDs, ADCS write/enroll paths, Shadow Creds, SPN writes, delegation writes, lockout/password-policy writes - the holy trinity went to college and came back with a terrifying friend group. |
+| **Delegation discovery** | Unconstrained, constrained, resource-based. Delegation is AD's way of saying "I trust this computer to impersonate anyone." |
+| **Password policy** | Lockout thresholds, complexity requirements, history. Know the rules before you break them. |
+| **Account telemetry** | `badPwdCount`, `badPwdTime`, `lockoutTime`, logon count, password timestamps, and account expiry. This is what makes safe spray planning possible instead of vibes-based credential roulette. |
+| **LAPS discovery** | LAPS v1 (plaintext ms-Mcs-AdmPwd) and LAPS v2 - including the encrypted variant (msLAPS-EncryptedPassword) via DPAPI/AES-256-GCM decryption. The DPAPI module finally exists. Hallelujah. |
+| **LAPS/gMSA enumeration** | Purpose-built `laps_gmsa.rs` (276 lines, 12 tests) - targets LAPS passwords and gMSA account secrets specifically. No more generic LDAP scraping. |
+| **Snaffler module** | `snaffler.rs` - configurable share crawling with pattern matching (extensions/names/regex), severity scoring, CSV export, concurrent scanning. Audited and fixed. 23 tests. |
+| **GPP Passwords** | Fetches GPP XML from SYSVOL over SMB, decrypts cpassword values. Microsoft published the AES key. In their documentation. On purpose. |
+| **MSSQL Enumeration** | MSSQL instances, linked servers, xp_cmdshell. SQL Server: because every network needs a database with `sa:sa` credentials. |
+| **ADCS Enumeration** | Certificate templates, enrollment services, CA permissions, vulnerable template identification. ADCS is the gift that keeps on giving (to attackers). |
+| **BloodHound Export** | Export users, groups, computers, domains to BloodHound-compatible JSON. CSV and graph export too. |
 
 ### Attack Execution (overthrone-hunter)
 
 The crate with zero stubs. The only crate that did all its homework. If overthrone-hunter were a student, it would remind the teacher about the assignment.
 
-| Attack | How it works | Status |
-|---|---|---|
-| **Kerberoasting** | Request TGS tickets for SPN accounts, crack offline with embedded wordlist or hashcat. The DC hands you encrypted tickets and says "good luck cracking these" and hashcat says "lol." | ✅ Full |
-| **AS-REP Roasting** | Request AS-REP for accounts without pre-auth. Someone unchecked "Do not require Kerberos preauthentication." That single checkbox has caused more breaches than we can count. | ✅ Full |
-| **Kerberos User Enumeration** | Zero-knowledge username discovery via AS-REQ probes. No credentials needed - the KDC error code reveals whether each account exists (`KDC_ERR_C_PRINCIPAL_UNKNOWN` = not found, `KDC_ERR_PREAUTH_REQUIRED` = valid). Automatically captures AS-REP hashes for any no-preauth accounts found during enumeration. Supports `--userlist`, `--use-ldap`, and a built-in embedded fallback list when no file is available. | ✅ Full |
-| **Auth Coercion** | PetitPotam, PrinterBug, DFSCoerce, ShadowCoerce - force machines to authenticate to you. The DC does this willingly. Microsoft considers this "working as intended." | ✅ Full (5 techniques) |
-| **RBCD Abuse** | Create machine account + modify msDS-AllowedToActOnBehalfOfOtherIdentity + S4U2Self/S4U2Proxy chain. The attack with the longest name and the shortest time-to-DA. | ✅ Full |
-| **Constrained Delegation** | S4U2Self + S4U2Proxy to impersonate users to specific services. Microsoft: "You can only impersonate to these services." Attackers: "What about these other services?" | ✅ Full |
-| **Unconstrained Delegation** | Steal TGTs from anyone who authenticates to a compromised machine. It's always the print server. Always. | ✅ Full |
-| **Inline Hash Cracking** | Embedded top-10K wordlist (zstd compressed), rayon parallel cracking, rule engine (leet, append year/digits, capitalize), hashcat subprocess fallback. | ✅ Full |
-| **Ticket Manipulation** | Request, cache, convert between .kirbi and .ccache formats. Tickets are the currency of AD. This module is the money printer. | ✅ Full |
+| Attack | How it works |
+|---|---|
+| **Kerberoasting** | Request TGS tickets for SPN accounts, crack offline with embedded wordlist or hashcat. The DC hands you encrypted tickets and says "good luck cracking these" and hashcat says "lol." |
+| **AS-REP Roasting** | Request AS-REP for accounts without pre-auth. Someone unchecked "Do not require Kerberos preauthentication." That single checkbox has caused more breaches than we can count. |
+| **Kerberos User Enumeration** | Zero-knowledge username discovery via AS-REQ probes. No credentials needed - the KDC error code reveals whether each account exists (`KDC_ERR_C_PRINCIPAL_UNKNOWN` = not found, `KDC_ERR_PREAUTH_REQUIRED` = valid). Automatically captures AS-REP hashes for any no-preauth accounts found during enumeration. Supports `--userlist`, `--use-ldap`, and a built-in embedded fallback list when no file is available. |
+| **Auth Coercion** | PetitPotam, PrinterBug, DFSCoerce, ShadowCoerce - force machines to authenticate to you. The DC does this willingly. Microsoft considers this "working as intended." |
+| **RBCD Abuse** | Create machine account + modify msDS-AllowedToActOnBehalfOfOtherIdentity + S4U2Self/S4U2Proxy chain. The attack with the longest name and the shortest time-to-DA. |
+| **Constrained Delegation** | S4U2Self + S4U2Proxy to impersonate users to specific services. Microsoft: "You can only impersonate to these services." Attackers: "What about these other services?" |
+| **Unconstrained Delegation** | Steal TGTs from anyone who authenticates to a compromised machine. It's always the print server. Always. |
+| **Inline Hash Cracking** | Embedded top-10K wordlist (zstd compressed), rayon parallel cracking, rule engine (leet, append year/digits, capitalize), hashcat subprocess fallback. |
+| **Ticket Manipulation** | Request, cache, convert between .kirbi and .ccache formats. Tickets are the currency of AD. This module is the money printer. |
+| **CVE-2026-118148 sMSA link hijack** | `ovt exploit smsa-hijack` probes the DC build, finds sMSAs with SPNs, and reports exposure in dry-run mode. Add `--exploit` to link a new computer to the sMSA, rename it to move the SPN, register the freed SPN on an attacker computer, and request a ticket. Created computers are deleted by default unless `--no-cleanup` is given. |
+| **CVE-2026-70229 LDAP signing bypass** | `ovt exploit ldap-signing-bypass` checks LDAP 389/TCP reachability and the DC build against the October 2026 fix (KB5126646), then prints operator steps. This is assessment and guidance only; the signed-SASL reauthentication relay itself is not implemented. |
 
 ### Cross-Domain Crawling (overthrone-crawler)
 
 The explorer crate that used to have placeholder "not yet implemented" functions. Now it's the Indiana Jones of AD reconnaissance.
 
-| Feature | Details | Status |
-|---|---|---|
-| **Cross-domain trust mapping** | Parent/child, cross-forest, external, realm trusts. Maps who trusts whom across boundaries. | ✅ Full |
-| **Inter-realm TGT forging** | Forge cross-realm TGTs using trust keys or PKINIT session keys. | ✅ Full |
-| **SID filter analysis** | Detects SID filter misconfigurations that enable cross-domain escalation. | ✅ Full |
-| **PAM trust detection** | Privileged Access Management trust detection. | ✅ Full |
-| **MSSQL linked server crawling** | Crawl linked MSSQL servers via TDS protocol, execute queries across boundaries. | ✅ Full |
-| **Foreign LDAP enumeration** | Real cross-trust LDAP queries: users, groups, computers, SPNs, ACLs. 25KB of `foreign.rs`. | ✅ Full |
-| **TCP source-port rotation** | `PortRotator` - atomic round-robin across user-port range (49152-65535), `connect_with_source_port()`, `connect_with_rotation()` with OS fallback. No admin needed. 12 tests. | ✅ Full |
-| **JA3/JA4 TLS fingerprint randomization** | `TlsFingerprintConfig` - randomize cipher order, group order, cipher subset size. Danger + verified config builders. Feature-gated. 9 tests. | ✅ Full |
-| **SMB OPLOCK hijacking** | `OplockConfig`/`OplockLevel`/`OplockSession` in `oplock.rs`. Create/wait/acknowledge break cycle. Used for SMB share crawling. | ✅ Full |
-| **Responder integration** | `CrawlerResponder` wraps relay Poisoner + Responder with start/stop lifecycle. CLI `--poison-ip`/`--respond` on `ovt move`. Captured NTLMv2 displayed as hashcat-ready. 9 tests. | ✅ Full |
+| Feature | Details |
+|---|---|
+| **Cross-domain trust mapping** | Parent/child, cross-forest, external, realm trusts. Maps who trusts whom across boundaries. |
+| **Inter-realm TGT forging** | Forge cross-realm TGTs using trust keys or PKINIT session keys. |
+| **SID filter analysis** | Detects SID filter misconfigurations that enable cross-domain escalation. |
+| **PAM trust detection** | Privileged Access Management trust detection. |
+| **MSSQL linked server crawling** | Crawl linked MSSQL servers via TDS protocol, execute queries across boundaries. |
+| **Foreign LDAP enumeration** | Real cross-trust LDAP queries: users, groups, computers, SPNs, ACLs. 25KB of `foreign.rs`. |
+| **TCP source-port rotation** | `PortRotator` - atomic round-robin across user-port range (49152-65535), `connect_with_source_port()`, `connect_with_rotation()` with OS fallback. No admin needed. 12 tests. |
+| **JA3/JA4 TLS fingerprint randomization** | `TlsFingerprintConfig` - randomize cipher order, group order, cipher subset size. Danger + verified config builders. Feature-gated. 9 tests. |
+| **SMB OPLOCK hijacking** | `OplockConfig`/`OplockLevel`/`OplockSession` in `oplock.rs`. Create/wait/acknowledge break cycle. Used for SMB share crawling. |
+| **Responder integration** | `CrawlerResponder` wraps relay Poisoner + Responder with start/stop lifecycle. CLI `--poison-ip`/`--respond` on `ovt move`. Captured NTLMv2 displayed as hashcat-ready. 9 tests. |
 
 ### Attack Graph (overthrone-core)
 
 BloodHound rebuilt in Rust without the Neo4j dependency. Maps every relationship in the domain, imports BloodHound JSON locally, visualizes it in a native Rust TUI, and finds the shortest path to making the blue team update their resumes.
 
-| Feature | Details | Status |
-|---|---|---|
-| **Directed graph** | Nodes (users, computers, groups, domains) and edges (MemberOf, AdminTo, HasSession, GenericAll, etc.) - LinkedIn for attack paths. | ✅ Full (petgraph) |
-| **Shortest path** | Dijkstra with weighted edges - `MemberOf` is free, `AdminTo` costs 1, `HasSpn` costs 5 (offline cracking). Finds the path of least resistance. Just like a real attacker. Just like water. | ✅ Full |
-| **Path to DA** | Finds every shortest path from a compromised user to Domain Admins. Usually shorter than you'd expect. Usually terrifyingly short. | ✅ Full |
-| **High-value targets** | Auto-identifies Domain Admins, Enterprise Admins, Schema Admins, KRBTGT, DC computer accounts. The "if you compromise these, the game is over" list. | ✅ Full |
-| **Kerberoast reachability** | "From user X, which Kerberoastable accounts can I reach, and how?" - it's a shopping list for your GPU. | ✅ Full |
-| **Delegation reachability** | "From user X, which unconstrained delegation machines are reachable?" (Spoiler: it's the print server.) | ✅ Full |
-| **JSON export** | Full graph export for D3.js, Cytoscape, or your visualization tool of choice. Clients love graphs that look like conspiracy boards. | ✅ Full |
-| **Local BloodHound viewer** | `ovt graph view` opens a Rust-native interactive visualizer for Overthrone exports and BloodHound v4/CE JSON collections. The canvas now shows compact node labels when you zoom in (and always for selected or high-value nodes), while full names and relationship details stay readable in the surrounding panes. `ovt graph tree` adds a fully interactive domain -> object type -> object -> inbound/outbound relationship tree for BloodHound-style analysis without Neo4j. | ✅ Full |
-| **Graph statistics** | ovt graph stats shows node/edge counts, breakdown by type, and high-value target rankings. Know your attack surface. | ✅ Full |
-| **Path finding** | ovt graph path finds shortest paths between any two nodes. ovt graph path-to-da finds all routes to Domain Admins. | ✅ Full |
+| Feature | Details |
+|---|---|
+| **Directed graph** | Nodes (users, computers, groups, domains) and edges (MemberOf, AdminTo, HasSession, GenericAll, etc.) - LinkedIn for attack paths. |
+| **Shortest path** | Dijkstra with weighted edges - `MemberOf` is free, `AdminTo` costs 1, `HasSpn` costs 5 (offline cracking). Finds the path of least resistance. Just like a real attacker. Just like water. |
+| **Path to DA** | Finds every shortest path from a compromised user to Domain Admins. Usually shorter than you'd expect. Usually terrifyingly short. |
+| **High-value targets** | Auto-identifies Domain Admins, Enterprise Admins, Schema Admins, KRBTGT, DC computer accounts. The "if you compromise these, the game is over" list. |
+| **Kerberoast reachability** | "From user X, which Kerberoastable accounts can I reach, and how?" - it's a shopping list for your GPU. |
+| **Delegation reachability** | "From user X, which unconstrained delegation machines are reachable?" (Spoiler: it's the print server.) |
+| **JSON export** | Full graph export for D3.js, Cytoscape, or your visualization tool of choice. Clients love graphs that look like conspiracy boards. |
+| **Local BloodHound viewer** | `ovt graph view` opens a Rust-native interactive visualizer for Overthrone exports and BloodHound v4/CE JSON collections. The canvas now shows compact node labels when you zoom in (and always for selected or high-value nodes), while full names and relationship details stay readable in the surrounding panes. `ovt graph tree` adds a fully interactive domain -> object type -> object -> inbound/outbound relationship tree for BloodHound-style analysis without Neo4j. |
+| **Graph statistics** | ovt graph stats shows node/edge counts, breakdown by type, and high-value target rankings. Know your attack surface. |
+| **Path finding** | ovt graph path finds shortest paths between any two nodes. ovt graph path-to-da finds all routes to Domain Admins. |
 
 #### Local BloodHound Viewer Quickstart
 
@@ -649,97 +517,97 @@ The browser GUI runs a local Rust HTTP server, opens a tab automatically, and se
 
 Born complete. Stayed complete. Added more features just to flex. Still zero stubs.
 
-| Feature | Details | Status |
-|---|---|---|
-| **NTLM Relay Engine** | Full relay - capture NTLM auth from one protocol, replay to another. SMB→LDAP, HTTP→SMB, mix and match like a deadly cocktail. | ✅ Full |
-| **HTTP→SMB Asymmetric Relay** | `http_asymmetric.rs` - full HTTP request capture and replay. Captures method/URI/headers/body, extracts NTLM token, replays authenticated request to target. Connection-based state tracking (NAT-safe). Post-auth modes for HTTP/HTTPS/WebDAV/Exchange vs SMB/LDAP/MSSQL. CLI: `ovt ntlm http-asymmetric`. | ✅ Full |
-| **Exchange Relay** | CVE-2024-21410 - NTLM relay to Exchange MAPI-over-HTTP and EWS endpoints. TLS support, self-signed cert acceptance, EPA/channel binding bypass. Pre-CU14 Exchange servers accept relayed NTLM auth without Extended Protection. | ✅ Full |
-| **SMTP / IMAP Relay Targets** | `Protocol::Smtp` (EHLO -> AUTH NTLM -> 334/235, plus mail-send over the relayed session with dot-stuffing) and `Protocol::Imap` (CAPABILITY -> AUTHENTICATE NTLM; both empty-continuation and inline-challenge flows; tagged OK/NO verdicts). `smtp://` and `imap://` schemes. ntlmrelayx parity. | ✅ Full |
-| **Kerberos Capture (krbrelayx parity)** | SMB session-setup SPNEGO parsing: KRB5 mech OID discovery, AP-REQ extraction with authenticator/ticket field parsing, KRB-CRED `.kirbi` builder, optional krbtgt-key inline decryption. Full integration test over a live TCP daemon (`ovt ntlm smb-daemon --krb5-capture --ticket-dir <dir>`). | ✅ Full |
-| **SMB File-Share Daemon (smbserver.py parity)** | `ovt ntlm smb-daemon --share-root <dir> --share-name <name>` serves a local directory over SMB2 while still capturing credentials. Directory creation + file read/write against the attack box. | ✅ Full |
-| **SMB Signing Pre-Flight** | Inline SMB2 negotiate probe checks `SecurityMode` before relaying. If the target requires packet signing, relay refuses with a clear error. | ✅ Full |
-| **LDAP Signing Bypass** | CVE-2019-1040 "Drop the MIC" - strips SIGN/SEAL flags from the target's CHALLENGE before the victim sees it, zeroes MIC in AUTHENTICATE. Relayed sessions can perform LDAP operations (add-to-group, search, modify-replace). | ✅ Full |
-| **DCE/RPC Signature Stripping** | `strip_dce_rpc_signature` in core - strips NTLM auth verifier from DCE/RPC request PDUs. Wired in `smb_daemon.rs::relay_ioctl()`. Enables relay against MS-RPRN and MS-EFSR. | ✅ Full |
-| **mTLS / TLS Verification Mode** | `TlsVerificationMode` enum (AcceptAll/VerifyServerCert), `TlsConfig` struct. Unified `wrap_tls()` across relay engine + exchange module. `--tls-verify` flag on all relay subcommands. Channel binding validation (CbtMode::Validate/Strip/Passthrough). | ✅ Full |
-| **Auto-Trigger Coercion** | `auto_coerce()` with `CoerceCreds` passthrough for authenticated coercion. ShadowCoerce (PetitPotam via WebDAV) when HTTP relay active. `wait_for_listener_ready()` with exponential backoff. CLI: `--auto-coerce-domain/user/password`. | ✅ Full |
-| **IPv6 Transport** | `bind_tcp_listener_async/sync` helpers for dual-stack listeners. Fixed IPv6 target address formatting. Centralized `format_addr()` with bracket handling. | ✅ Full |
-| **SOCKS5 Proxy Output** | Route relayed connections through SOCKS5 proxy. Wired in ADCS relay, Exchange relay, SMB daemon. | ✅ Full |
-| **LLMNR/NBT-NS/mDNS Poisoner** | Respond to broadcast name resolution. "Who is FILESERVER?" "Me. I'm FILESERVER now." Identity theft, but for computers. | ✅ Full |
-| **Network Poisoner** | Decides when to poison, what to poison, and how aggressively - while avoiding detection. | ✅ Full |
-| **ADCS Relay (ESC8)** | Relay NTLM auth to AD Certificate Services web enrollment. Get a certificate as the victim. Certificates: the new hashes. | ✅ Full |
+| Feature | Details |
+|---|---|
+| **NTLM Relay Engine** | Full relay - capture NTLM auth from one protocol, replay to another. SMB→LDAP, HTTP→SMB, mix and match like a deadly cocktail. |
+| **HTTP→SMB Asymmetric Relay** | `http_asymmetric.rs` - full HTTP request capture and replay. Captures method/URI/headers/body, extracts NTLM token, replays authenticated request to target. Connection-based state tracking (NAT-safe). Post-auth modes for HTTP/HTTPS/WebDAV/Exchange vs SMB/LDAP/MSSQL. CLI: `ovt ntlm http-asymmetric`. |
+| **Exchange Relay** | CVE-2024-21410 - NTLM relay to Exchange MAPI-over-HTTP and EWS endpoints. TLS support, self-signed cert acceptance, EPA/channel binding bypass. Pre-CU14 Exchange servers accept relayed NTLM auth without Extended Protection. |
+| **SMTP / IMAP Relay Targets** | `Protocol::Smtp` (EHLO -> AUTH NTLM -> 334/235, plus mail-send over the relayed session with dot-stuffing) and `Protocol::Imap` (CAPABILITY -> AUTHENTICATE NTLM; both empty-continuation and inline-challenge flows; tagged OK/NO verdicts). `smtp://` and `imap://` schemes. ntlmrelayx parity. |
+| **Kerberos Capture (krbrelayx parity)** | SMB session-setup SPNEGO parsing: KRB5 mech OID discovery, AP-REQ extraction with authenticator/ticket field parsing, KRB-CRED `.kirbi` builder, optional krbtgt-key inline decryption. Full integration test over a live TCP daemon (`ovt ntlm smb-daemon --krb5-capture --ticket-dir <dir>`). |
+| **SMB File-Share Daemon (smbserver.py parity)** | `ovt ntlm smb-daemon --share-root <dir> --share-name <name>` serves a local directory over SMB2 while still capturing credentials. Directory creation + file read/write against the attack box. |
+| **SMB Signing Pre-Flight** | Inline SMB2 negotiate probe checks `SecurityMode` before relaying. If the target requires packet signing, relay refuses with a clear error. |
+| **LDAP Signing Bypass** | CVE-2019-1040 "Drop the MIC" - strips SIGN/SEAL flags from the target's CHALLENGE before the victim sees it, zeroes MIC in AUTHENTICATE. Relayed sessions can perform LDAP operations (add-to-group, search, modify-replace). |
+| **DCE/RPC Signature Stripping** | `strip_dce_rpc_signature` in core - strips NTLM auth verifier from DCE/RPC request PDUs. Wired in `smb_daemon.rs::relay_ioctl()`. Enables relay against MS-RPRN and MS-EFSR. |
+| **mTLS / TLS Verification Mode** | `TlsVerificationMode` enum (AcceptAll/VerifyServerCert), `TlsConfig` struct. Unified `wrap_tls()` across relay engine + exchange module. `--tls-verify` flag on all relay subcommands. Channel binding validation (CbtMode::Validate/Strip/Passthrough). |
+| **Auto-Trigger Coercion** | `auto_coerce()` with `CoerceCreds` passthrough for authenticated coercion. ShadowCoerce (PetitPotam via WebDAV) when HTTP relay active. `wait_for_listener_ready()` with exponential backoff. CLI: `--auto-coerce-domain/user/password`. |
+| **IPv6 Transport** | `bind_tcp_listener_async/sync` helpers for dual-stack listeners. Fixed IPv6 target address formatting. Centralized `format_addr()` with bracket handling. |
+| **SOCKS5 Proxy Output** | Route relayed connections through SOCKS5 proxy. Wired in ADCS relay, Exchange relay, SMB daemon. |
+| **LLMNR/NBT-NS/mDNS Poisoner** | Respond to broadcast name resolution. "Who is FILESERVER?" "Me. I'm FILESERVER now." Identity theft, but for computers. |
+| **Network Poisoner** | Decides when to poison, what to poison, and how aggressively - while avoiding detection. |
+| **ADCS Relay (ESC8)** | Relay NTLM auth to AD Certificate Services web enrollment. Get a certificate as the victim. Certificates: the new hashes. |
 
 ### Persistence (overthrone-forge)
 
 Taking the throne is easy. Keeping it is an art form. This crate welds the crown to your head.
 
-| Technique | What it does | Status |
-|---|---|---|
-| **DCSync** | Replicate credentials from the DC using MS-DRSR. Get every hash in the domain. The CEO's. The intern's. The service account from 2009 nobody remembers creating. | ✅ Full |
-| **Golden Ticket** | Forge a TGT signed with the KRBTGT hash. Be any user. Access anything. The Willy Wonka golden ticket, except the factory is Active Directory. | ✅ Full (with PAC construction) |
-| **Silver Ticket** | Forge a TGS for any service. Stealthier than Golden - no DC interaction needed. | ✅ Full |
-| **Diamond Ticket** | Modify a legit TGT's PAC. Bypasses detections that check for TGTs not issued by the KDC. The stealth bomber of ticket forging. | ✅ Full |
-| **Enhanced Diamond** | Parses legitimate TGT PAC, locates and preserves KDC checksum (type 7). KDC_ISSUED indicator survives inspection. | ✅ Full |
-| **Sapphire Ticket** | Full chain: legitimate TGT -> S4U2Self -> decrypt service ticket -> extract KDC-issued PAC -> forge new TGT around it with krbtgt encryption. The phoenix of ticket attacks. | ✅ Full |
-| **Bronze Bit** | CVE-2020-17049 - S4U2Self -> S4U2Proxy with PA-PAC-OPTIONS forwardable flag bypass. | ✅ Full |
-| **InterRealm TGT** | Forge cross-realm TGTs with PKINIT session key or trust hash. Move between forests like you pay taxes in both. | ✅ Full |
-| **PKINIT-Keyed Forging** | Golden/Silver/Diamond/InterRealm/Skeleton Key all check `pkinit_session_key` first, fall back to hash. Certificate-based forging, no krbtgt hash required. | ✅ Full |
-| **ADCS Dispatcher** | ESC1-9 orchestration in 1,147 lines. Auto mode tries ESC1->ESC6->ESC9 in order. Direct exploit for ESC1/2/3/6/9, command generation for ESC4/5/7/8. | ✅ Full |
-| **S4U2Self with PKINIT Chain** | Certificate-based S4U2Self delegation. PKINIT auth -> S4U2Self -> optional S4U2Proxy. Wired as `ForgeAction::S4u2SelfPkinit`. | ✅ Full |
-| **AS-REP to TGT Pipeline** | Takes cracked AS-REP passwords, requests real TGTs from KDC. `ForgeAction::AsRepToTgt`. | ✅ Full |
-| **Shadow Credentials** | Add a key credential to msDS-KeyCredentialLink via LDAP, then authenticate with PKINIT (real RSA signing + DH key exchange). The cool modern attack, and it actually works now. | ✅ Full (LDAP + PKINIT) |
-| **ACL Backdoor** | Modify DACLs to grant yourself hidden permissions. The "I was always an admin, you just didn't notice" technique. | ✅ Full |
-| **MS-WCCE DCOM (ESC8)** | Full DCOM activation path for ICertRequest remote enrollment. 30 tests. The direct COM pipe, no web enrollment needed. | ✅ Full |
-| **Skeleton Key** | Patch LSASS to accept a master password. Native 92KB x64 DLL embedded in binary. Reflective injection via `CreateRemoteThread`. Exports: Enable/Disable/IsActive. Full SMB orchestration. PKINIT-based auth path for certificate-based SMB session. | ✅ Full (native DLL) |
-| **DSRM Backdoor** | Set DsrmAdminLogonBehavior=2 via remote registry. Persistent backdoor via DSRM Administrator. | ✅ Full |
-| **Forensic Cleanup** | Rollback every persistence technique. Because good pentesters clean up. Great pentesters never needed to. | ✅ Full |
-| **17 ForgeAction Variants** | Golden, Silver, Diamond, EnhancedDiamond, Sapphire, BronzeBit, InterRealmTgt, SkeletonKey, DsrmBackdoor, DcSyncUser, AclBackdoor, NoPac, ConvertTicket, AsRepToTgt, PkinitAuth, AdcsExploit, S4u2SelfPkinit. Pick your poison. | ✅ Full |
+| Technique | What it does |
+|---|---|
+| **DCSync** | Replicate credentials from the DC using MS-DRSR. Get every hash in the domain. The CEO's. The intern's. The service account from 2009 nobody remembers creating. |
+| **Golden Ticket** | Forge a TGT signed with the KRBTGT hash. Be any user. Access anything. The Willy Wonka golden ticket, except the factory is Active Directory. |
+| **Silver Ticket** | Forge a TGS for any service. Stealthier than Golden - no DC interaction needed. |
+| **Diamond Ticket** | Modify a legit TGT's PAC. Bypasses detections that check for TGTs not issued by the KDC. The stealth bomber of ticket forging. |
+| **Enhanced Diamond** | Parses legitimate TGT PAC, locates and preserves KDC checksum (type 7). KDC_ISSUED indicator survives inspection. |
+| **Sapphire Ticket** | Full chain: legitimate TGT -> S4U2Self -> decrypt service ticket -> extract KDC-issued PAC -> forge new TGT around it with krbtgt encryption. The phoenix of ticket attacks. |
+| **Bronze Bit** | CVE-2020-17049 - S4U2Self -> S4U2Proxy with PA-PAC-OPTIONS forwardable flag bypass. |
+| **InterRealm TGT** | Forge cross-realm TGTs with PKINIT session key or trust hash. Move between forests like you pay taxes in both. |
+| **PKINIT-Keyed Forging** | Golden/Silver/Diamond/InterRealm/Skeleton Key all check `pkinit_session_key` first, fall back to hash. Certificate-based forging, no krbtgt hash required. |
+| **ADCS Dispatcher** | ESC1-9 orchestration in 1,147 lines. Auto mode tries ESC1->ESC6->ESC9 in order. Direct exploit for ESC1/2/3/6/9, command generation for ESC4/5/7/8. |
+| **S4U2Self with PKINIT Chain** | Certificate-based S4U2Self delegation. PKINIT auth -> S4U2Self -> optional S4U2Proxy. Wired as `ForgeAction::S4u2SelfPkinit`. |
+| **AS-REP to TGT Pipeline** | Takes cracked AS-REP passwords, requests real TGTs from KDC. `ForgeAction::AsRepToTgt`. |
+| **Shadow Credentials** | Add a key credential to msDS-KeyCredentialLink via LDAP, then authenticate with PKINIT (real RSA signing + DH key exchange). The cool modern attack, and it actually works now. |
+| **ACL Backdoor** | Modify DACLs to grant yourself hidden permissions. The "I was always an admin, you just didn't notice" technique. |
+| **MS-WCCE DCOM (ESC8)** | Full DCOM activation path for ICertRequest remote enrollment. 30 tests. The direct COM pipe, no web enrollment needed. |
+| **Skeleton Key** | Patch LSASS to accept a master password. Native 92KB x64 DLL embedded in binary. Reflective injection via `CreateRemoteThread`. Exports: Enable/Disable/IsActive. Full SMB orchestration. PKINIT-based auth path for certificate-based SMB session. |
+| **DSRM Backdoor** | Set DsrmAdminLogonBehavior=2 via remote registry. Persistent backdoor via DSRM Administrator. |
+| **Forensic Cleanup** | Rollback every persistence technique. Because good pentesters clean up. Great pentesters never needed to. |
+| **17 ForgeAction Variants** | Golden, Silver, Diamond, EnhancedDiamond, Sapphire, BronzeBit, InterRealmTgt, SkeletonKey, DsrmBackdoor, DcSyncUser, AclBackdoor, NoPac, ConvertTicket, AsRepToTgt, PkinitAuth, AdcsExploit, S4u2SelfPkinit. Pick your poison. |
 
 ### ADCS Exploitation (overthrone-core)
 
 AD Certificate Services: where Microsoft said "let's add PKI to Active Directory" and attackers said "thank you for your service."
 
-| ESC | Attack | Status | Notes |
-|---|---|---|---|
-| **ESC1** | Enrollee supplies subject / SAN in request | ✅ Implemented | Full `Esc1Exploiter` - SAN UPN abuse, CSR generation, certificate enrollment, NT hash extraction from PKCS#12. 204 lines. The main character has arrived. |
-| **ESC2** | Any purpose EKU + enrollee supplies subject | ✅ Implemented | Any Purpose certificates exploited via enrollment request manipulation. The "I can be anything" certificate. |
-| **ESC3** | Enrollment agent + second template abuse | ✅ Implemented | Two-step: get enrollment agent cert, then request cert as victim. The buddy system of exploitation. |
-| **ESC4** | Vulnerable template ACLs ? modify to ESC1 | ✅ Implemented | Modify template permissions, then exploit. If you can write the rules, you can break the rules. |
-| **ESC5** | Vulnerable PKI object permissions | ✅ Implemented | Abuse permissions on PKI infrastructure objects. |
-| **ESC6** | EDITF_ATTRIBUTESUBJECTALTNAME2 on CA | ✅ Implemented | Full `Esc6Exploiter` - detects and exploits the EDITF flag on CAs. Its name is longer than the code, but the code works. |
-| **ESC7** | CA access control abuse (ManageCA rights) | ✅ Implemented | CA permission manipulation. |
-| **ESC8** | Web enrollment NTLM relay | ✅ Implemented | Full relay with the overthrone-relay crate integration. |
-| **ESC9** | No Security Extension + UPN poisoning | ✅ Implemented | Supports automated live LDAP mode (with supplied directory creds) plus guided mode for operator-driven UPN restore. |
-| **ESC10** | Weak certificate mapping / weak binding enforcement | ✅ Implemented | Supports Variant A/B workflows with optional live LDAP automation for UPN mapping paths. |
-| **ESC11** | NTLM relay to ICPR (`ICertPassage`) | ✅ Implemented | Includes assessment flow and optional live WINREG/SMB checks when CA host creds are supplied. |
-| **ESC12** | CA private key exfiltration | ✅ Implemented | Generates operator workflow for backup/exfil and offline abuse where shell-level CA access exists. |
-| **ESC13** | Issuance Policy OID to privileged group link | ✅ Implemented | Full exploit flow and PKINIT usage hints for privilege pivoting via linked group policy OIDs. |
-| **ESC14** | Strong certificate mapping bypass via SAN abuse | ✅ Implemented | Bypass strong mapping enforcement when the CA issues certificates with alternative security identifiers. |
-| **ESC15** | CA Exchange metadata poisoning | ✅ Implemented | Abuses CA Exchange certificate metadata fields for privilege escalation through improper template issuance constraints. |
-| **ESC16** | Partial CA certificate chain compromise | ✅ Implemented | Exploits cross-CA trust relationships and misconfigured subordinate CA chains to forge valid certificates from a partial signing key. |
-| **CA Cert LDAP** | CA certificate retrieval via LDAP (no DCOM/RPC) | ✅ Implemented | `get_ca_certificate_via_ldap()` queries `cACertificate` from AD Configuration NC. `get-ca-cert` + `backup-ca` both work on WS2025. Key insight: ldap3 stores binary attrs in `bin_attrs`, not `attrs`. 897 bytes CA cert verified with `certutil -dump`. |
+| ESC | Attack | Notes |
+|---|---|---|
+| **ESC1** | Enrollee supplies subject / SAN in request | Full `Esc1Exploiter` - SAN UPN abuse, CSR generation, certificate enrollment, NT hash extraction from PKCS#12. 204 lines. The main character has arrived. |
+| **ESC2** | Any purpose EKU + enrollee supplies subject | Any Purpose certificates exploited via enrollment request manipulation. The "I can be anything" certificate. |
+| **ESC3** | Enrollment agent + second template abuse | Two-step: get enrollment agent cert, then request cert as victim. The buddy system of exploitation. |
+| **ESC4** | Vulnerable template ACLs ? modify to ESC1 | Modify template permissions, then exploit. If you can write the rules, you can break the rules. |
+| **ESC5** | Vulnerable PKI object permissions | Abuse permissions on PKI infrastructure objects. |
+| **ESC6** | EDITF_ATTRIBUTESUBJECTALTNAME2 on CA | Full `Esc6Exploiter` - detects and exploits the EDITF flag on CAs. Its name is longer than the code, but the code works. |
+| **ESC7** | CA access control abuse (ManageCA rights) | CA permission manipulation. |
+| **ESC8** | Web enrollment NTLM relay | Full relay with the overthrone-relay crate integration. |
+| **ESC9** | No Security Extension + UPN poisoning | Supports automated live LDAP mode (with supplied directory creds) plus guided mode for operator-driven UPN restore. |
+| **ESC10** | Weak certificate mapping / weak binding enforcement | Supports Variant A/B workflows with optional live LDAP automation for UPN mapping paths. |
+| **ESC11** | NTLM relay to ICPR (`ICertPassage`) | Includes assessment flow and optional live WINREG/SMB checks when CA host creds are supplied. |
+| **ESC12** | CA private key exfiltration | Generates operator workflow for backup/exfil and offline abuse where shell-level CA access exists. |
+| **ESC13** | Issuance Policy OID to privileged group link | Full exploit flow and PKINIT usage hints for privilege pivoting via linked group policy OIDs. |
+| **ESC14** | Strong certificate mapping bypass via SAN abuse | Bypass strong mapping enforcement when the CA issues certificates with alternative security identifiers. |
+| **ESC15** | CA Exchange metadata poisoning | Abuses CA Exchange certificate metadata fields for privilege escalation through improper template issuance constraints. |
+| **ESC16** | Partial CA certificate chain compromise | Exploits cross-CA trust relationships and misconfigured subordinate CA chains to forge valid certificates from a partial signing key. |
+| **CA Cert LDAP** | CA certificate retrieval via LDAP (no DCOM/RPC) | `get_ca_certificate_via_ldap()` queries `cACertificate` from AD Configuration NC. `get-ca-cert` + `backup-ca` both work on WS2025. Key insight: ldap3 stores binary attrs in `bin_attrs`, not `attrs`. 897 bytes CA cert verified with `certutil -dump`. |
 
 ### Remote Execution (overthrone-core)
 
 Six lateral movement methods. All implemented. The `todo!()` trio graduated.
 
-| Method | Protocol | Status | Notes |
-|---|---|---|---|
-| **WinRM (Linux/macOS)** | WS-Management + NTLM | ✅ Full | Pure Rust WS-Man with NTLM auth. Create shell, execute, receive output, delete shell. Cross-platform perfection. |
-| **WinRM (Windows)** | Win32 WSMan API | ✅ Full | Commands execute via native Win32 API with real output collection via `WSManReceiveShellOutput`. The mystery is solved. |
-| **AtExec** | ATSVC over SMB | ✅ Full | Scheduled task creation via named pipe. "Task Scheduler is a feature, not a vulnerability." |
-| **PsExec** | DCE/RPC + SMB | ✅ Full | Real DCE/RPC bind packet building, service creation, payload upload to ADMIN$, execution, cleanup. The sports car now has a steering wheel. |
-| **SmbExec** | SCM over SMB | ✅ Full | Service-based command execution via SMB named pipes. Clean, simple, effective. |
-| **WmiExec** | DCOM/WMI | ✅ Full (Windows) | WMI-based semi-interactive command execution with output retrieval via SMB. ❌ Windows only - returns a clear error on Linux/macOS. |
+| Method | Protocol | Notes |
+|---|---|---|
+| **WinRM (Linux/macOS)** | WS-Management + NTLM | Pure Rust WS-Man with NTLM auth. Create shell, execute, receive output, delete shell. Cross-platform perfection. |
+| **WinRM (Windows)** | Win32 WSMan API | Commands execute via native Win32 API with real output collection via `WSManReceiveShellOutput`. The mystery is solved. |
+| **AtExec** | ATSVC over SMB | Scheduled task creation via named pipe. "Task Scheduler is a feature, not a vulnerability." |
+| **PsExec** | DCE/RPC + SMB | Real DCE/RPC bind packet building, service creation, payload upload to ADMIN$, execution, cleanup. The sports car now has a steering wheel. |
+| **SmbExec** | SCM over SMB | Service-based command execution via SMB named pipes. Clean, simple, effective. |
+| **WmiExec** | DCOM/WMI | WMI-based semi-interactive command execution with output retrieval via SMB.  Windows only - returns a clear error on Linux/macOS. |
 
 ### C2 Framework Integration (overthrone-core)
 
 The C2 integration that went from "aspirational" to "actually works." Three backends, all with real HTTP clients, real auth flows, and real API calls.
 
-| Framework | What It Does | Auth | Status |
-|---|---|---|---|
-| **Sliver** | Full C2Channel trait - sessions, beacons, exec, PowerShell, upload/download, assembly, BOF, shellcode inject, implant generation, listener management. Operator `.cfg` parsing with mTLS. | mTLS (certificate + CA from operator config) | ✅ Full |
-| **Havoc** | Full C2Channel trait - Demon agent management, shell/PowerShell exec, upload/download, .NET assembly exec, BOF exec, shellcode inject, payload generation. Task polling with 5-min timeout. | Token or password auth (REST login endpoint) | ✅ Full |
-| **Cobalt Strike** | Full C2Channel trait - beacon management, BOF execution, shellcode injection, payload generation. Aggressor-style REST API. | Bearer token or password auth | ✅ Full |
+| Framework | What It Does | Auth |
+|---|---|---|
+| **Sliver** | Full C2Channel trait - sessions, beacons, exec, PowerShell, upload/download, assembly, BOF, shellcode inject, implant generation, listener management. Operator `.cfg` parsing with mTLS. | mTLS (certificate + CA from operator config) |
+| **Havoc** | Full C2Channel trait - Demon agent management, shell/PowerShell exec, upload/download, .NET assembly exec, BOF exec, shellcode inject, payload generation. Task polling with 5-min timeout. | Token or password auth (REST login endpoint) |
+| **Cobalt Strike** | Full C2Channel trait - beacon management, BOF execution, shellcode injection, payload generation. Aggressor-style REST API. | Bearer token or password auth |
 
 All three implement the complete `C2Channel` async trait: `connect`, `disconnect`, `list_sessions`, `get_session`, `exec_command`, `exec_powershell`, `upload_file`, `download_file`, `execute_assembly`, `execute_bof`, `shellcode_inject`, `deploy_implant`, `list_listeners`, `server_info`. The trait system is legitimately well-designed. The water is connected now.
 
@@ -747,58 +615,65 @@ All three implement the complete `C2Channel` async trait: `connect`, `disconnect
 
 The layer that used to be the "Empty Files Hall of Shame." The shame has been resolved. The five one-line doc comments are now real implementations.
 
-| Module | What It Does | Status |
-|---|---|---|
-| **AES-CTS** | AES256-CTS-HMAC-SHA1 for Kerberos etype 17/18. The thing that makes modern tickets work. | ✅ Full |
-| **RC4** | RC4 encryption for Kerberos etype 23. The crypto equivalent of a screen door on a submarine, but AD still uses it everywhere. | ✅ Full |
-| **HMAC** | HMAC utilities for ticket validation and integrity checking. | ✅ Full |
-| **MD4** | MD4 hash for NTLM password hashing. The algorithm from 1990 that refuses to die, much like NTLM itself. | ✅ Full |
-| **Ticket Crypto** | Ticket forging primitives - encryption, PAC signing, checksum computation. The mathematical foundation of ticket forging. | ✅ Full |
-| **DPAPI** | LAPS v2 encrypted blob parsing, AES-256-GCM decryption, HMAC-SHA512 key derivation. With property-based tests using `proptest`. The module that doesn't exist? It exists now. | ✅ Full (with tests) |
-| **GPP** | Group Policy Preferences cpassword AES decryption. Microsoft published the key. We just use it. | ✅ Full |
-| **Cracker** | Offline hash cracking engine - embedded wordlist, rayon parallel processing, rule engine. | ✅ Full |
+| Module | What It Does |
+|---|---|
+| **AES-CTS** | AES256-CTS-HMAC-SHA1 for Kerberos etype 17/18. The thing that makes modern tickets work. |
+| **RC4** | RC4 encryption for Kerberos etype 23. The crypto equivalent of a screen door on a submarine, but AD still uses it everywhere. |
+| **HMAC** | HMAC utilities for ticket validation and integrity checking. |
+| **MD4** | MD4 hash for NTLM password hashing. The algorithm from 1990 that refuses to die, much like NTLM itself. |
+| **Ticket Crypto** | Ticket forging primitives - encryption, PAC signing, checksum computation. The mathematical foundation of ticket forging. |
+| **DPAPI** | LAPS v2 encrypted blob parsing, AES-256-GCM decryption, HMAC-SHA512 key derivation. With property-based tests using `proptest`. The module that doesn't exist? It exists now. |
+| **GPP** | Group Policy Preferences cpassword AES decryption. Microsoft published the key. We just use it. |
+| **Cracker** | Offline hash cracking engine - embedded wordlist, rayon parallel processing, rule engine. |
 
 ### Plugin System (overthrone-core)
 
-| Component | Status | Notes |
-|---|---|---|
-| **Plugin Trait** | ✅ Full | Complete plugin API: manifest, capabilities, events, command execution. |
-| **Native DLL Loading** | ✅ Full | `libloading`-based FFI with API version checking, manifest JSON parsing, function pointer caching. |
-| **Built-in Example** | ✅ Full | SmartSpray plugin with lockout avoidance. A complete working example that actually spray-attacks responsibly. |
-| **WASM Plugin Runtime** | ✅ Full | Wasmtime engine, module compilation, host function linking (`env.log`, `env.graph_add_node`, `env.graph_add_edge`). Plugins load, execute, and maintain state between calls. Manifest custom section parsing works. Memory allocation tries plugin's `allocate()` first. The engine is tuned and road-ready. |
+| Component | Notes |
+|---|---|
+| **Plugin Trait** | Complete plugin API: manifest, capabilities, events, command execution. |
+| **Native DLL Loading** | `libloading`-based FFI with API version checking, manifest JSON parsing, function pointer caching. |
+| **Built-in Example** | SmartSpray plugin with lockout avoidance. A complete working example that actually spray-attacks responsibly. |
+| **WASM Plugin Runtime** | Wasmtime engine, module compilation, host function linking (`env.log`, `env.graph_add_node`, `env.graph_add_edge`). Plugins load, execute, and maintain state between calls. Manifest custom section parsing works. Memory allocation tries plugin's `allocate()` first. The engine is tuned and road-ready. |
+
+### Security Hardening (v0.5.1)
+
+- Saved sessions, configs, profiles, and cached Kerberos tickets are written with owner-only permissions on Unix.
+- Temporary computer passwords are generated randomly (24 characters) instead of using a fixed default.
+- HTTPS clients for WAC, ADCS enrollment, and CES verify TLS certificates by default; self-signed acceptance is an explicit opt-in.
+- Viewer Basic auth and CSRF comparisons use constant-time comparison. WebSocket auth bypass is limited to `/ws` with a loopback Origin, and loopback origin checks reject suffix tricks such as `localhost.evil.com`.
 
 ### Autonomous Planning (overthrone-pilot)
 
 The "I'll hack it myself" engine. Now with machine learning and a filing system.
 
-| Feature | Status |
+| Feature | Details |
 |---|---|
-| **Attack Planner** | ✅ Plans multi-step attack chains from enumeration data |
-| **Step Executor** | ✅ Executes each planned step by calling Hunter/Forge/Reaper. 90KB of execution logic. |
-| **Adaptive Strategy** | ✅ Adjusts plan on-the-fly based on what succeeds and fails |
-| **Policy-Aware Planning** | ✅ Pulls password policy, badPwdCount/badPwdTime/lockoutTime, GPOs, delegation/RBCD, and readable LAPS before choosing attacks. |
-| **Q-Learning AI** | ✅ Reinforcement learning engine (compiled by default) - e-greedy policy with decay (0.3→0.05), learns optimal attack sequences across engagements via state-action reward tables. State includes policy, lockout risk, LAPS, delegation, GPO, creds, admin hosts, stage, action family, stealth, and failure class. Shows state, decision, Q-value, rationale, and reward at every step. |
-| **Goal System** | ✅ Target DA, Enterprise Admin, specific user, specific host |
-| **Playbooks** | ✅ Pre-built YAML attack sequences for common scenarios |
-| **Wizard Mode** | ✅ Interactive guided mode with Q-learner state/decision/reward loop. |
-| **Hostile-DC Detection** | ✅ `dc_verify.rs` - 5 checks: LDAP rootDSE, domain match, DNS SRV, hostname resolution, Kerberos port. |
-| **Session Management** | ✅ `ovt session` subcommand with 7 actions (list/show/info/delete/clean/path/stats). `--from-session <name>` wired to wizard - loads saved EngagementState, skips Enumerate if state has data. |
-| **Session Resume** | ✅ `--resume <file>` reloads serialized `EngagementState` from a previous run. VPN dropped? Pick up mid-chain. |
-| **TOML Config** | ✅ `--config <file>` loads engagement params from a TOML file. |
-| **Credential Vault** | ✅ Thread-safe `CredStore` with privilege ranking. |
-| **OPSEC Noise Gate** | ✅ `--stealth` caps noise at `Medium`. High/Critical steps are skipped. |
-| **Wizard Runner** | ✅ Full engagement orchestrator: enum -> graph -> exploit -> persist -> report. Interactive or headless (`--no-pause`). Live kill-chain pipeline, per-step Q-learner output, 9-section final report. |
-| **WizardSession::new_with_state()** | ✅ Constructs WizardSession from pre-populated EngagementState. Enables skip-Enumerate resume flow. |
+| **Attack Planner** | Plans multi-step attack chains from enumeration data |
+| **Step Executor** | Executes each planned step by calling Hunter/Forge/Reaper. 90KB of execution logic. |
+| **Adaptive Strategy** | Adjusts plan on-the-fly based on what succeeds and fails |
+| **Policy-Aware Planning** | Pulls password policy, badPwdCount/badPwdTime/lockoutTime, GPOs, delegation/RBCD, and readable LAPS before choosing attacks. |
+| **Q-Learning AI** | Reinforcement learning engine (compiled by default) - e-greedy policy with decay (0.3→0.05), learns optimal attack sequences across engagements via state-action reward tables. State includes policy, lockout risk, LAPS, delegation, GPO, creds, admin hosts, stage, action family, stealth, and failure class. Shows state, decision, Q-value, rationale, and reward at every step. |
+| **Goal System** | Target DA, Enterprise Admin, specific user, specific host |
+| **Playbooks** | Pre-built YAML attack sequences for common scenarios |
+| **Wizard Mode** | Interactive guided mode with Q-learner state/decision/reward loop. |
+| **Hostile-DC Detection** | `dc_verify.rs` - 5 checks: LDAP rootDSE, domain match, DNS SRV, hostname resolution, Kerberos port. |
+| **Session Management** | `ovt session` subcommand with 7 actions (list/show/info/delete/clean/path/stats). `--from-session <name>` wired to wizard - loads saved EngagementState, skips Enumerate if state has data. |
+| **Session Resume** | `--resume <file>` reloads serialized `EngagementState` from a previous run. VPN dropped? Pick up mid-chain. |
+| **TOML Config** | `--config <file>` loads engagement params from a TOML file. |
+| **Credential Vault** | Thread-safe `CredStore` with privilege ranking. |
+| **OPSEC Noise Gate** | `--stealth` caps noise at `Medium`. High/Critical steps are skipped. |
+| **Wizard Runner** | Full engagement orchestrator: enum -> graph -> exploit -> persist -> report. Interactive or headless (`--no-pause`). Live kill-chain pipeline, per-step Q-learner output, 9-section final report. |
+| **WizardSession::new_with_state()** | Constructs WizardSession from pre-populated EngagementState. Enables skip-Enumerate resume flow. |
 
 ### Reporting (overthrone-scribe)
 
 The difference between a penetration test and a crime is paperwork. This crate does the paperwork.
 
-| Format | Status | Notes |
-|---|---|---|
-| **Markdown** | ✅ Works | Technical report with findings, attack paths, and mitigations. For the team that has to fix things. |
-| **JSON** | ✅ Works | Machine-readable for integration with SIEMs, ticketing systems, or your "how screwed are we" dashboard. |
-| **PDF** | ✅ Works | Executive summary for people who think "Domain Admin" is a job title. Custom PDF renderer. |
+| Format | Notes |
+|---|---|
+| **Markdown** | Technical report with findings, attack paths, and mitigations. For the team that has to fix things. |
+| **JSON** | Machine-readable for integration with SIEMs, ticketing systems, or your "how screwed are we" dashboard. |
+| **PDF** | Executive summary for people who think "Domain Admin" is a job title. Custom PDF renderer. |
 
 Every report includes: findings with severity, full attack paths with hop-by-hop details, affected assets, MITRE ATT&CK mappings, remediation steps, mitigation recommendations, and attack narrative prose. The PoC report also includes a Windows Exploitation Reference catalog tracking 2025-2026 CVEs (AD, NTLM, SMB, ADCS, Exchange, LPE, zero-days) with Overthrone mapping. Because "GenericAll on the Domain Object via nested group membership through a misconfigured ACE" means nothing to a CISO. "Anyone in marketing can become Domain Admin in 3 steps" does.
 
@@ -951,13 +826,13 @@ brew install samba
 
 ### Platform Support
 
-| Platform | Status | Notes |
-|---|---|---|
-| **Kali Linux** | Recommended | Everything pre-installed. `smbclient` already there. This is the way. |
-| **Linux** | Full support | Primary dev platform. All features. `apt install smbclient` and go. |
-| **Windows** | Full support | Yes, you can attack AD from a Windows box. The irony writes itself. |
-| **macOS** | Full support | Kerberos and LDAP work natively. `brew install samba` for SMB. Tim Cook would not approve. |
-| **WSL** | Full support | Best of both worlds - Windows target, Linux attacker, one machine. |
+| Platform | Notes |
+|---|---|
+| **Kali Linux** | Everything pre-installed. `smbclient` already there. This is the way. |
+| **Linux** | Primary dev platform. All features. `apt install smbclient` and go. |
+| **Windows** | Yes, you can attack AD from a Windows box. The irony writes itself. |
+| **macOS** | Kerberos and LDAP work natively. `brew install samba` for SMB. Tim Cook would not approve. |
+| **WSL** | Best of both worlds - Windows target, Linux attacker, one machine. |
 
 ---
 
@@ -1348,7 +1223,7 @@ PRs welcome. Issues welcome. Memes about Active Directory misconfigurations are 
 
 ## Star History
 
-If you've read this far - all the way to the bottom of this README, past the crate report card, past the backlog table - you're legally obligated to star the repo. It's in the MIT license. (It's not in the MIT license. But it should be.)
+If you've read this far - all the way to the bottom of this README, past the crate report card - you're legally obligated to star the repo. It's in the MIT license. (It's not in the MIT license. But it should be.)
 
 **[Star this repo](https://github.com/Karmanya03/Overthrone)** - every star adds 0.001 damage to the attack graph.
 
@@ -1371,7 +1246,7 @@ MIT - use it, modify it, learn from it, build on it. Just don't be evil with it.
 
 <p align="center">
   <sub>Built with mass amounts of mass-produced instant coffee, mass amounts of Rust, and a personal grudge against misconfigured ACLs.</sub><br/>
-  <sub>10 crates. ~210,000 lines of Rust. 2,148+ tests. Zero Python. smbclient is optional now. Minimal regrets. (Some regrets.)</sub><br/>
+  <sub>10 crates. ~210,000 lines of Rust. 2,512+ tests. Zero Python. smbclient is optional now. Minimal regrets. (Some regrets.)</sub><br/>
   <sub>Every throne falls. The question is whether you find out from a pentester or from a ransomware note.</sub><br/>
   <sub>We prefer the first option. Your insurance company does too.</sub>
 </p>

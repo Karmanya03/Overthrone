@@ -4,11 +4,12 @@
 use crate::asreproast::{AsRepRoastConfig, AsRepRoastResult};
 use crate::attacks::{
     AdDsEopResult, AdRceConfig, AdcsUafConfig, CbaBypassResult, ChecksumBypassConfig,
-    Ipv6RceConfig, KrbBypassConfig, NetCfgOpsResult, NetlogonRceConfig, ResetNightmareConfig,
-    SssdLinuxConfig, WacCompromiseConfig, assess_cba_bypass, compromise_wac, exploit_ad_ds_eop,
+    Ipv6RceConfig, KrbBypassConfig, LdapSigningBypassConfig, NetCfgOpsResult, NetlogonRceConfig,
+    ResetNightmareConfig, SmsaHijackConfig, SssdLinuxConfig, WacCompromiseConfig,
+    assess_cba_bypass, assess_ldap_signing_bypass, compromise_wac, exploit_ad_ds_eop,
     exploit_ad_rce, exploit_adcs_uaf, exploit_all_checksum_techniques, exploit_ipv6_rce,
     exploit_krb_pac_bypass, exploit_netcfg_ops, exploit_netlogon_rce, exploit_resetnightmare,
-    exploit_sssd_linux,
+    exploit_smsa_hijack, exploit_sssd_linux,
 };
 use crate::bad_successor::{BadSuccessorResult, exploit_bad_successor};
 use crate::coerce::{CoerceConfig, CoerceResult};
@@ -119,6 +120,10 @@ pub enum CveAttackType {
     AdRce(AdRceConfig),
     /// CVE-2026-62818: AD CS use-after-free RCE
     AdcsUaf(AdcsUafConfig),
+    /// CVE-2026-118148: sMSA link hijack to SPN jacking
+    SmsaHijack(SmsaHijackConfig),
+    /// CVE-2026-70229: LDAP signing bypass via reauthentication
+    LdapSigningBypass(LdapSigningBypassConfig),
 }
 
 impl CveAttackType {
@@ -139,6 +144,8 @@ impl CveAttackType {
             Self::ResetNightmare(_) => "CVE-2026-27912",
             Self::AdRce(_) => "CVE-2026-33826",
             Self::AdcsUaf(_) => "CVE-2026-62818",
+            Self::SmsaHijack(_) => "CVE-2026-118148",
+            Self::LdapSigningBypass(_) => "CVE-2026-70229",
         }
     }
 
@@ -159,6 +166,8 @@ impl CveAttackType {
             Self::ResetNightmare(_) => "ResetNightmare",
             Self::AdRce(_) => "AD RCE",
             Self::AdcsUaf(_) => "AD CS Use-After-Free",
+            Self::SmsaHijack(_) => "sMSA Link Hijack",
+            Self::LdapSigningBypass(_) => "LDAP Signing Bypass",
         }
     }
 }
@@ -763,6 +772,43 @@ async fn dispatch_cve_attack(config: &HuntConfig, attack: &CveAttackType) -> Cve
                 log: vec![log(format!("Error: {e}"))],
             },
         },
+        CveAttackType::SmsaHijack(sc) => match exploit_smsa_hijack(sc).await {
+            Ok(result) => CveAttackResult {
+                cve_id: cve_id.to_string(),
+                name: name.to_string(),
+                success: result.chain_complete || result.ticket_obtained,
+                summary: format!(
+                    "Exposed: {}, sMSAs: {}, chain: {}, ticket: {}",
+                    result.vulnerable,
+                    result.smsas_found.len(),
+                    result.chain_complete,
+                    result.ticket_obtained
+                ),
+                log: result.log,
+            },
+            Err(e) => CveAttackResult {
+                cve_id: cve_id.to_string(),
+                name: name.to_string(),
+                success: false,
+                summary: format!("Failed: {e}"),
+                log: vec![log(format!("Error: {e}"))],
+            },
+        },
+        CveAttackType::LdapSigningBypass(lc) => {
+            let result = assess_ldap_signing_bypass(lc).await;
+            let mut log = result.log;
+            log.extend(result.next_steps);
+            CveAttackResult {
+                cve_id: cve_id.to_string(),
+                name: name.to_string(),
+                success: result.vulnerable,
+                summary: format!(
+                    "Exposed: {}, verdict: {}, LDAP 389 open: {:?}",
+                    result.vulnerable, result.verdict, result.ldap_389_open
+                ),
+                log,
+            }
+        }
     }
 }
 
