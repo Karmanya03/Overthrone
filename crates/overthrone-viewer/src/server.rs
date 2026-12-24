@@ -3655,10 +3655,7 @@ fn is_loopback_origin(origin: &str) -> bool {
 fn loopback_cors() -> CorsLayer {
     CorsLayer::new()
         .allow_origin(AllowOrigin::predicate(|origin, _req_parts| {
-            origin
-                .to_str()
-                .map(is_loopback_origin)
-                .unwrap_or(false)
+            origin.to_str().map(is_loopback_origin).unwrap_or(false)
         }))
         .allow_methods([
             axum::http::Method::GET,

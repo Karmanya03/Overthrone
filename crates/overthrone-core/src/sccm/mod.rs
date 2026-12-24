@@ -76,9 +76,8 @@ pub struct SccmScanner {
 impl SccmScanner {
     /// Runs this module operation.
     pub fn new(config: SccmScannerConfig) -> Result<Self> {
-        let http_client = reqwest::Client::builder()
+        let http_client = crate::tls_policy::apply_tls_policy(reqwest::Client::builder())
             .timeout(Duration::from_secs(10))
-            .danger_accept_invalid_certs(true)
             .build()
             .map_err(|e| OverthroneError::Protocol {
                 protocol: "SCCM".to_string(),
@@ -148,9 +147,8 @@ impl SccmScanner {
         let endpoint = format!("http://{}/sms_mp/.sms_aut?mplist", self.config.target);
         info!("Attempting HTTP discovery via {}", endpoint);
 
-        let client = reqwest::Client::builder()
+        let client = crate::tls_policy::apply_tls_policy(reqwest::Client::builder())
             .timeout(Duration::from_secs(5))
-            .danger_accept_invalid_certs(true)
             .build()
             .map_err(|e| OverthroneError::Protocol {
                 protocol: "SCCM".to_string(),
@@ -236,9 +234,8 @@ impl SccmScanner {
         let endpoint = format!("http://{}/ccm_system/request", self.config.target);
         info!("Attempting Machine Policy extraction from {}", endpoint);
 
-        let client = reqwest::Client::builder()
+        let client = crate::tls_policy::apply_tls_policy(reqwest::Client::builder())
             .timeout(Duration::from_secs(10))
-            .danger_accept_invalid_certs(true)
             .build()
             .map_err(|e| OverthroneError::Protocol {
                 protocol: "SCCM".to_string(),

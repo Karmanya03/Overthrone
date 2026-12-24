@@ -41,15 +41,10 @@ fn dirs_fallback() -> PathBuf {
 /// Manages a directory of cached Kerberos tickets (KRB-CRED/.kirbi format).
 /// Each ticket is stored at `<cache_dir>/<realm>/<username>.kirbi`.
 /// Cached tickets are credentials -- keep them readable only by the owner on
-/// Unix. No-op on Windows (inherits the user profile ACL).
-#[cfg(unix)]
+/// both Unix (0600) and Windows (icacls ACL hardening).
 fn restrict_cache_permissions(path: &std::path::Path) {
-    use std::os::unix::fs::PermissionsExt;
-    let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600));
+    crate::fs_permissions::restrict_file_permissions(path);
 }
-
-#[cfg(not(unix))]
-fn restrict_cache_permissions(_path: &std::path::Path) {}
 
 pub struct CredCache {
     /// Root directory for Kerberos credential caches

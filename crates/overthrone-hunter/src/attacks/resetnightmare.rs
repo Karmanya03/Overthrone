@@ -72,8 +72,7 @@ fn default_verdict() -> BuildVerdict {
 /// Generate a fresh reset password so the default config never reuses a
 /// well-known literal.
 pub fn generate_reset_password() -> String {
-    const CHARSET: &[u8] =
-        b"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&";
+    const CHARSET: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&";
     (0..24)
         .map(|_| {
             let idx = (rand::random::<u32>() as usize) % CHARSET.len();

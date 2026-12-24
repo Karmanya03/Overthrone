@@ -57,15 +57,10 @@ pub fn save_session(path: &Path, state: &EngagementState) -> std::io::Result<()>
 }
 
 /// Sessions can hold plaintext credentials and hashes -- keep them private to
-/// the operator on Unix. No-op on Windows (ACLs are inherited from the profile).
-#[cfg(unix)]
+/// the operator on both Unix (0600) and Windows (icacls ACL hardening).
 fn restrict_file_permissions(path: &Path) {
-    use std::os::unix::fs::PermissionsExt;
-    let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600));
+    overthrone_core::fs_permissions::restrict_file_permissions(path);
 }
-
-#[cfg(not(unix))]
-fn restrict_file_permissions(_path: &Path) {}
 
 /// Load and deserialize an `EngagementState` from `path`.
 pub fn load_session(path: &Path) -> Result<EngagementState, String> {

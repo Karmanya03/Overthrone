@@ -14,6 +14,7 @@ pub mod cred_store;
 pub mod crypto;
 pub mod error;
 pub mod exec;
+pub mod fs_permissions;
 pub mod graph;
 pub mod http;
 pub mod mssql;
@@ -26,6 +27,7 @@ pub mod proto;
 pub mod proxy;
 pub mod scan;
 pub mod sccm;
+pub mod tls_policy;
 pub mod types;
 
 // Re-export commonly used items

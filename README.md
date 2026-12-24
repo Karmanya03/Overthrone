@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/Karmanya03/Overthrone/releases"><img src="https://img.shields.io/github/v/release/Karmanya03/Overthrone?style=flat-square&color=cc0000" alt="release" /></a>
   <a href="https://github.com/Karmanya03/Overthrone/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-cc0000?style=flat-square" alt="license" /></a>
-  <img src="https://img.shields.io/badge/version-0.5.1-cc0000?style=flat-square" alt="version" />
+  <img src="https://img.shields.io/badge/version-0.6.0-cc0000?style=flat-square" alt="version" />
   <img src="https://img.shields.io/badge/written_in-Rust-cc0000?style=flat-square" alt="rust" />
   <img src="https://img.shields.io/badge/target-Active_Directory-cc0000?style=flat-square" alt="AD" />
 </p>
@@ -42,7 +42,7 @@
   <img src="https://img.shields.io/badge/hashcat-not_needed-ff4444?style=flat-square" alt="no hashcat" />
   <img src="https://img.shields.io/badge/binary-overthrone_or_ovt-00cc66?style=flat-square" alt="ovt shorthand" />
   <img src="https://img.shields.io/badge/config-XDG_TOML_PROFILES-00cc66?style=flat-square" alt="config" />
-  <img src="https://img.shields.io/badge/tests-2%2C512-00cc66?style=flat-square" alt="tests" />
+  <img src="https://img.shields.io/badge/tests-3%2C019-00cc66?style=flat-square" alt="tests" />
 </p>
 
 ***
@@ -279,13 +279,13 @@ Here's what's inside the box. Every module. Every protocol. Every hilarious amou
 
 | Crate | Codename | What It Does | The Implementation |
 |---|---|---|---|
-| `overthrone-core` | The Absolute Unit | Protocol engine (LDAP, Kerberos, SMB, NTLM, MS-DRSR, MSSQL, DNS, Registry, PKINIT), attack graph with Dijkstra pathfinding, port scanner, full ADCS exploitation (ESC1-ESC16), crypto primitives (AES-CTS, RC4, HMAC, MD4, DPAPI, ticket crypto, GPP decryption), C2 integration (Sliver, Havoc, Cobalt Strike), plugin system (native DLL + WASM via wasmtime), remote execution (PsExec, SmbExec, WmiExec, WinRM, AtExec), interactive shell abstraction, secretsdump, RID cycling, **EDR evasion (ntdll unhooking, ETW abolition, sleep masking, syscall resurrection), Credential Guard bypass (3-tier: ALPC/process-memory/WDigest), DPAPI masterkey extraction, file-format carver (docx/xlsx/etc), raw asm! syscalls with DynamicSyscallStub, SMB OPLOCK hijacking, Azure AD / Entra ID hybrid attack depth (8 ops), EPM pipe resolution (resolve_uuid_via_epm_pipe), Authenticated EPM TCP (resolve_uuid_via_epm_tcp_auth)** | The absolute unit that ate the gym, then built a home gym, then ate that too. Every protocol is real. 1,362 tests. Credential Guard bypass now has 3 tiers because one wasn't enough. DPAPI extraction, file carver, OPLOCK, EPM pipe resolution, and authenticated EPM TCP joined the party. The borrow checker needed therapy. Multiple sessions. |
+| `overthrone-core` | The Absolute Unit | Protocol engine (LDAP, Kerberos, SMB, NTLM, MS-DRSR, MSSQL, DNS, Registry, PKINIT), attack graph with Dijkstra pathfinding, port scanner, full ADCS exploitation (ESC1-ESC16), crypto primitives (AES-CTS, RC4, HMAC, MD4, DPAPI, ticket crypto, GPP decryption), C2 integration (Sliver, Havoc, Cobalt Strike), plugin system (native DLL + WASM via wasmtime), remote execution (PsExec, SmbExec, WmiExec, WinRM, AtExec), interactive shell abstraction, secretsdump, RID cycling, **EDR evasion (ntdll unhooking, ETW abolition, sleep masking, syscall resurrection), Credential Guard bypass (3-tier: ALPC/process-memory/WDigest), DPAPI masterkey extraction, file-format carver (docx/xlsx/etc), raw asm! syscalls with DynamicSyscallStub, SMB OPLOCK hijacking, Azure AD / Entra ID hybrid attack depth (8 ops), EPM pipe resolution (resolve_uuid_via_epm_pipe), Authenticated EPM TCP (resolve_uuid_via_epm_tcp_auth)** | The absolute unit that ate the gym, then built a home gym, then ate that too. Every protocol is real. 1,361 tests. Credential Guard bypass now has 3 tiers because one wasn't enough. DPAPI extraction, file carver, OPLOCK, EPM pipe resolution, and authenticated EPM TCP joined the party. The borrow checker needed therapy. Multiple sessions. |
 | `overthrone-reaper` | The Collector | AD enumeration - users, groups, computers, ACLs, delegations, GPOs, OUs, SPNs, trusts, LAPS (v1 + v2), GPP password decryption, **Snaffler module (configurable share crawling with pattern matching, 23 tests)**, **LAPS/gMSA-specific enumeration (276 lines, 12 tests)**, MSSQL instances, ADCS template enumeration, BloodHound JSON export, CSV export, **NTLM-to-TGT pipeline, NTLMv1 detection, full BH edge-type coverage (19 new variants)** | BloodHound's data collection arc but without Neo4j eating 4GB of RAM. Snaffler module audited and fixed. LAPS/gMSA purpose-built. NTLM hashes go straight to TGTs now. 249 tests. The Collector became a curator. |
 | `overthrone-hunter` | The Overachiever | Kerberoasting, AS-REP roasting, zero-knowledge username enumeration via Kerberos AS-REQ, auth coercion (PetitPotam, PrinterBug, DFSCoerce, ShadowCoerce, MS-EFSRPC), RBCD abuse, constrained/unconstrained delegation exploitation, ticket manipulation (.kirbi/.ccache conversion), inline hash cracking with embedded wordlist + rayon parallelism, **auto-crack loop, delegation chain automation (628 lines), ACL reasoning (439 lines), machine account harvesting (328 lines), smart wordlists (374 lines), NTLMv1 downgrade roast (496 lines), relay hash extraction (588 lines)** | The crate that did all its homework, extra credit, and the teacher's homework too. 159 tests. Zero stubs. Zero placeholders. Every attack works. This crate graduated top of its class, got a PhD, and came back to teach the other crates. |
 | `overthrone-crawler` | The Explorer | Cross-domain trust mapping, inter-realm TGT forging, SID filter analysis, PAM trust detection, MSSQL linked server crawling, foreign trust LDAP enumeration (users, groups, computers, SPNs, ACLs across trust boundaries), cross-domain escalation planning, **TCP source-port rotation (PortRotator, 12 tests), JA3/JA4 TLS fingerprint randomization (9 tests), SMB OPLOCK hijacking (3 tests), Responder integration (CrawlerResponder, 9 tests)** | Used to have 5 functions that all returned "not implemented." Now `foreign.rs` is 25KB of real cross-trust LDAP queries, AND the missing gaps got filled. Source-port rotation, JA3/JA4, OPLOCK, and Responder all done. 121 tests. ALL GAPS CLOSED. |
 | `overthrone-forge` | The Blacksmith | Golden/Silver/Diamond/Sapphire ticket forging with full PAC construction, Enhanced Diamond (KDC checksum preservation), Bronze Bit (CVE-2020-17049), DCSync per-user extraction via MS-DRSR, Shadow Credentials (msDS-KeyCredentialLink + PKINIT auth), ACL backdoors via DACL modification, Skeleton Key orchestration via SMB/SVCCTL/PKINIT, DSRM backdoor via remote registry, forensic cleanup, **ADCS Dispatcher (ESC1-9 orchestration, 1,147 lines, 9 tests), S4U2Self with PKINIT chain, AS-REP-to-TGT pipeline, PKINIT-keyed InterRealmTgt + SkeletonKey, MS-WCCE DCOM (30 tests)** | Golden Tickets? Forged. Silver? Minted. Diamond? Polished. Sapphire? Cut. Bronze Bit? Bent. ADCS dispatcher orchestrates ESC1-9 automatically. PKINIT-keyed everything. S4U2Self with certificates. MS-WCCE DCOM direct enrollment. 17 ForgeAction variants. 107 tests. The forge is now a factory. |
 | `overthrone-pilot` | The Strategist | Autonomous attack planning from graph data, step-by-step execution with rollback, adaptive strategy, Q-Learning RL engine (compiled by default), goal-based planning, YAML playbook engine, interactive wizard mode (`ovt wizard`), full kill-chain orchestration, live pipeline visualization, per-step Q-state/decision/reward readout, 9-section final report, **Hostile-DC detection (dc_verify.rs, 5 checks), Session management CLI (ovt session, 7 actions, 12 tests), WizardSession::new_with_state() for skip-Enumerate resume, Coercion cred passthrough** | The "hold my beer" engine. Now with session management - list/show/info/delete/clean/path/stats. Hostile-DC detection keeps you from trusting the enemy. `new_with_state()` skips enumeration on resume. 121 tests. Plans, adapts, executes, explains itself, cleans up, and files your paperwork. All without ever mentioning the words "auto-pwn." |
-| `overthrone-relay` | The Interceptor | NTLM relay engine (SMB->LDAP, HTTP->SMB, mix and match), LLMNR/NBT-NS/mDNS poisoner, network poisoner with stealth controls, ADCS-specific relay (ESC8), Exchange relay (CVE-2024-21410 with EPA bypass), SMB signing awareness (pre-flight check), LDAP signing bypass (CVE-2019-1040 Drop the MIC), **HTTP->SMB asymmetric relay (360 lines, 13 tests), IPv6 transport (16 tests), mTLS/TLS verification mode (TlsVerificationMode, 22 tests), Channel binding validation (CbtMode), Auto-trigger coercion with CoerceCreds + ShadowCoerce, DCE/RPC signature stripping, SOCKS5 proxy output** | Born complete. Stayed complete. Added HTTP->SMB asymmetric relay, IPv6, mTLS verification, auto-coercion, DCE/RPC stripping, and SOCKS5 just because. 284 tests. Responder.py walked so this crate could sprint, then it learned to fly, then it built an airplane. |
+| `overthrone-relay` | The Interceptor | NTLM relay engine (SMB->LDAP, HTTP->SMB, mix and match), LLMNR/NBT-NS/mDNS poisoner, network poisoner with stealth controls, ADCS-specific relay (ESC8), Exchange relay (CVE-2024-21410 with EPA bypass), SMB signing awareness (pre-flight check), LDAP signing bypass (CVE-2019-1040 Drop the MIC), **HTTP->SMB asymmetric relay (360 lines, 13 tests), IPv6 transport (16 tests), mTLS/TLS verification mode (TlsVerificationMode, 22 tests), Channel binding validation (CbtMode), Auto-trigger coercion with CoerceCreds + ShadowCoerce, DCE/RPC signature stripping, SOCKS5 proxy output** | Born complete. Stayed complete. Added HTTP->SMB asymmetric relay, IPv6, mTLS verification, auto-coercion, DCE/RPC stripping, and SOCKS5 just because. Plus CVE-2026-70229 signed-SASL relay and MSSQL relay in v0.6.0. 291 tests. Responder.py walked so this crate could sprint, then it learned to fly, then it built an airplane. |
 | `overthrone-scribe` | The Chronicler | Report generation - Markdown, JSON, PDF. MITRE ATT&CK mapping, mitigation recommendations, attack narrative prose, session recording, **timeline view, evidence hashing (sha256), operator attribution (OperatorMetadata), findings-population path (auto_generate_findings made pub)** | Turns "I hacked everything" into "here's why you should pay us." All three formats work. PDF renders actual content. Timeline view, evidence integrity, and operator attribution added. 73 tests. The paperwork is immaculate. |
 | `overthrone-cli` | The Interface | CLI binary with Clap subcommands, interactive REPL shell with rustyline (command completion, history, context-aware prompts, 3,263 lines), TUI with ratatui (live attack graph visualization, local BloodHound JSON viewer, session panels, logs, crawler integration), **TUI Wizard (click-based module selection with mouse support, 76 modules, 11 categories including AMSI/EDR, PowerUpSQL, PowerView, input forms)**, wizard mode, doctor command, C2 implant deploy, PDF/Markdown/JSON report output, **Config file loading (TOML XDG-style, 1,111 lines, 39 tests), Profile system (9 subcommands, 31 tests, OT_CONFIG/OT_PROFILE env), Session management subcommand (7 actions), --dry-run, --output-format json, --downgrade-rc4 flag** | The interactive shell alone is 3,263 lines. Config system with TOML + XDG + env vars. Profile system for named configurations. Session subcommand. 7 TUI modules (including TUI Wizard). Zero `unreachable!()` calls. The banner ASCII art is still *chef's kiss*. `auto-pwn` command graduated to `ovt wizard`. Same kill chain, fewer edge cases. TUI Wizard adds mouse-based module selection -- click to attack. |
 | `overthrone-viewer` | The Window | Browser-based graph GUI served locally. D3.js migrated to Three.js (GPU-accelerated WebGL). Node search, path finder, detail panels with ACE/ACL guidance, stats, blank-first search/chunk render with render budgets (50-ALL). mTLS client cert support. Multi-user sessions with per-user rate limits. CSRF middleware. Auth always-on. Random credentials default. Non-loopback TLS enforcement. | When you want BloodHound vibes in a browser tab, but with GPU acceleration and no Neo4j. Three.js migration gave it superpowers. Auth, rate limits, mTLS, CSRF, and live WebSocket notifications make it production-safe. 36 tests. |
@@ -295,7 +295,7 @@ Here's what's inside the box. Every module. Every protocol. Every hilarious amou
 These are real numbers from `cargo test --workspace --lib`. No rounding up.
 
 ```
-overthrone-core     ████████████████████░  99%  1,362 tests. EDR evasion (ntdll unhooking, ETW abolition, sleep
+overthrone-core     ████████████████████░  99%  1,361 tests. EDR evasion (ntdll unhooking, ETW abolition, sleep
                                                      masking, syscall resurrection), Credential Guard multi-signal
                                                      detection (3-tier: ALPC/process-memory/WDigest), DPAPI extraction,
                                                      file carver, Azure AD ops (8 total), SMB OPLOCK. Still hungry.
@@ -323,7 +323,7 @@ overthrone-pilot    ████████████████████
                                                      detection (dc_verify.rs, 5 checks). Q-learner with policy/lockout
                                                      awareness.
 
-overthrone-relay    █████████████████████  100%  284 tests. HTTP->SMB asymmetric relay (13 tests). IPv6 transport
+overthrone-relay    █████████████████████  100%  291 tests. HTTP->SMB asymmetric relay (13 tests). IPv6 transport
                                                      (16 tests). mTLS/TLS verification mode (22 tests). Channel binding
                                                      validation. Auto-trigger coercion with Creds passthrough +
                                                      ShadowCoerce. Exchange relay (CVE-2024-21410, EPA bypass).
@@ -449,7 +449,7 @@ The crate with zero stubs. The only crate that did all its homework. If overthro
 | **Inline Hash Cracking** | Embedded top-10K wordlist (zstd compressed), rayon parallel cracking, rule engine (leet, append year/digits, capitalize), hashcat subprocess fallback. |
 | **Ticket Manipulation** | Request, cache, convert between .kirbi and .ccache formats. Tickets are the currency of AD. This module is the money printer. |
 | **CVE-2026-118148 sMSA link hijack** | `ovt exploit smsa-hijack` probes the DC build, finds sMSAs with SPNs, and reports exposure in dry-run mode. Add `--exploit` to link a new computer to the sMSA, rename it to move the SPN, register the freed SPN on an attacker computer, and request a ticket. Created computers are deleted by default unless `--no-cleanup` is given. |
-| **CVE-2026-70229 LDAP signing bypass** | `ovt exploit ldap-signing-bypass` checks LDAP 389/TCP reachability and the DC build against the October 2026 fix (KB5126646), then prints operator steps. This is assessment and guidance only; the signed-SASL reauthentication relay itself is not implemented. |
+| **CVE-2026-70229 LDAP signing bypass** | `ovt exploit ldap-signing-bypass` checks LDAP 389/TCP reachability and the DC build against the October 2026 fix (KB5126646), then prints operator steps. The signed-SASL same-record reauthentication relay is implemented separately as `ovt ntlm switcheroo` (alias `ldap-reauth`). |
 
 ### Cross-Domain Crawling (overthrone-crawler)
 
@@ -634,6 +634,24 @@ The layer that used to be the "Empty Files Hall of Shame." The shame has been re
 | **Native DLL Loading** | `libloading`-based FFI with API version checking, manifest JSON parsing, function pointer caching. |
 | **Built-in Example** | SmartSpray plugin with lockout avoidance. A complete working example that actually spray-attacks responsibly. |
 | **WASM Plugin Runtime** | Wasmtime engine, module compilation, host function linking (`env.log`, `env.graph_add_node`, `env.graph_add_edge`). Plugins load, execute, and maintain state between calls. Manifest custom section parsing works. Memory allocation tries plugin's `allocate()` first. The engine is tuned and road-ready. |
+
+### Security Hardening (v0.6.0)
+
+- Core ADCS, ESC8, SCCM, CES and certighost clients verify TLS certificates by default. `--insecure-tls` or `OVERTHRONE_INSECURE_TLS=1` is an explicit opt-in for lab targets.
+- Saved credentials, sessions and exported DPAPI backup keys use owner-only permissions on Unix (0600) and restricted ACLs on Windows.
+- Golden SAML signs assertions with the supplied RSA private key; invalid key material fails instead of writing a digest as the signature.
+- Kerberos AP-REQ relay has a replay cache and rejects duplicate tickets within the TTL.
+- New workflows: `ovt ntlm switcheroo` (CVE-2026-70229 signed-SASL relay), `ovt ntlm mssql-relay`, `ovt secrets backupkeys`, `ovt secrets trust`, and `ovt nxc --module/--list-modules`.
+
+### NetExec v1.6.0 Parity (v0.6.0)
+
+- **PostgreSQL protocol**: `ovt nxc psql` speaks PostgreSQL v3 over TCP or TLS (trust, cleartext, MD5, SCRAM-SHA-256), runs `--query`, reads server files with `--get-file`, and uploads with `--put-file` (`--database` optional).
+- **MSSQL extraction**: `ovt nxc mssql` and `ovt mssql` add `get-sid`, `list-backups`, and `local-hashes` (hash type and hashcat mode shown per login).
+- **LDAP modules**: `tombstone` (query/secrets/restore/delete), `add-user`, `modify-group`, `ldap-ous`, `password-never-expires`, `get-scriptpath`, and `unconstrained-delegation`.
+- **SMB `safe-shares`**: enumerates shares and tests read/write access without writing a file.
+- **Module options**: `ovt nxc -o KEY=VALUE` (repeatable) matches NetExec's `-M module -o KEY=VALUE` style. Full list: `ovt nxc smb <target> --list-modules`.
+- **EDR signatures**: added HarfangLab, Cynet, Wazuh, and ArcticWolf.
+- Remaining gaps (FTP/NFS/RDP/SSH/VNC/WMI NXC protocols, Python modules, true TGS-DATA relay) are listed in `PARITY_AUDIT.md`.
 
 ### Security Hardening (v0.5.1)
 
@@ -1246,7 +1264,7 @@ MIT - use it, modify it, learn from it, build on it. Just don't be evil with it.
 
 <p align="center">
   <sub>Built with mass amounts of mass-produced instant coffee, mass amounts of Rust, and a personal grudge against misconfigured ACLs.</sub><br/>
-  <sub>10 crates. ~210,000 lines of Rust. 2,512+ tests. Zero Python. smbclient is optional now. Minimal regrets. (Some regrets.)</sub><br/>
+  <sub>10 crates. ~210,000 lines of Rust. 3,019+ tests. Zero Python. smbclient is optional now. Minimal regrets. (Some regrets.)</sub><br/>
   <sub>Every throne falls. The question is whether you find out from a pentester or from a ransomware note.</sub><br/>
   <sub>We prefer the first option. Your insurance company does too.</sub>
 </p>

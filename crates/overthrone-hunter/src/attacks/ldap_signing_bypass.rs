@@ -30,7 +30,9 @@
 //! - CVE-2026-70229: CVSS 8.1, patched 2026-10-13
 //! - SpecterOps: "Signed, Sealed, and Relayed, NTLM-style" (2026-10-23)
 
-use super::dc_version::{BuildVerdict, DcBuildProbe, DcCreds, probe_dc_build, verdict_from_build_only};
+use super::dc_version::{
+    BuildVerdict, DcBuildProbe, DcCreds, probe_dc_build, verdict_from_build_only,
+};
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
 use tracing::info;
@@ -154,8 +156,7 @@ pub async fn assess_ldap_signing_bypass(
         fixed_build_summary()
     ));
     log.push(
-        "  Note: the fix is a cumulative update; use the UBR to confirm patch level."
-            .to_string(),
+        "  Note: the fix is a cumulative update; use the UBR to confirm patch level.".to_string(),
     );
 
     let timeout = Duration::from_secs(config.timeout.clamp(1, 60));
@@ -171,7 +172,9 @@ pub async fn assess_ldap_signing_bypass(
 
     let exposed = ldap_open && verdict != BuildVerdict::Patched;
     if exposed {
-        log.push("  Target is exposed to the LDAP signing bypass (build/UBR permitting)".to_string());
+        log.push(
+            "  Target is exposed to the LDAP signing bypass (build/UBR permitting)".to_string(),
+        );
     } else if verdict == BuildVerdict::Patched {
         log.push("  Build is newer than the affected families -- not exposed".to_string());
     } else {
@@ -219,7 +222,10 @@ mod tests {
 
     #[test]
     fn verdict_with_ubr_detects_vulnerable_and_patched_ws2025() {
-        assert_eq!(verdict_for_build_ubr(26100, 33451), BuildVerdict::Vulnerable);
+        assert_eq!(
+            verdict_for_build_ubr(26100, 33451),
+            BuildVerdict::Vulnerable
+        );
         assert_eq!(verdict_for_build_ubr(26100, 33650), BuildVerdict::Patched);
         assert_eq!(verdict_for_build_ubr(26100, 40000), BuildVerdict::Patched);
     }

@@ -7,6 +7,7 @@
 
 use crate::error::{OverthroneError, Result};
 use crate::proto::ntlm::nt_hash;
+use crate::tls_policy::apply_tls_policy;
 use base64::Engine;
 use reqwest::header::HeaderValue;
 use reqwest::{Client, StatusCode};
@@ -55,8 +56,7 @@ impl WebEnrollmentClient {
     /// `ca_server` is the hostname.
     /// `use_ssl` controls whether HTTPS (true) or HTTP (false) is used.
     pub fn with_ssl(ca_server: &str, use_ssl: bool) -> Result<Self> {
-        let http_client = Client::builder()
-            .danger_accept_invalid_certs(true) // Often needed for internal CAs
+        let http_client = apply_tls_policy(Client::builder())
             .timeout(Duration::from_secs(60))
             .user_agent(crate::http::UserAgentPool::random())
             .redirect(reqwest::redirect::Policy::limited(10))
@@ -91,8 +91,7 @@ impl WebEnrollmentClient {
 
     /// Create client with custom timeout and explicit SSL choice.
     pub fn with_timeout_ssl(ca_server: &str, timeout_secs: u64, use_ssl: bool) -> Result<Self> {
-        let http_client = Client::builder()
-            .danger_accept_invalid_certs(true)
+        let http_client = apply_tls_policy(Client::builder())
             .timeout(Duration::from_secs(timeout_secs))
             .user_agent(crate::http::UserAgentPool::random())
             .redirect(reqwest::redirect::Policy::limited(10))

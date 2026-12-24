@@ -114,6 +114,17 @@ const EDR_PROCESS_SIGNATURES: &[&str] = &[
     "morphisecservice",
     "broadcom",
     "broadcom edr",
+    "harfanglab",
+    "hurukai",
+    "hlagent",
+    "cynet",
+    "cyoptics",
+    "wazuh-agent",
+    "wazuh",
+    "ossec-agent",
+    "arcticwolf",
+    "arctic wolf",
+    "awagent",
 ];
 
 /// Known EDR kernel driver name fragments.
@@ -162,6 +173,15 @@ const EDR_DRIVER_SIGNATURES: &[&str] = &[
     "aswbtsv",
     "amwmon",
     "amwrt",
+    "harfanglab",
+    "hurukai",
+    "hlagent",
+    "cynet",
+    "cyoptics",
+    "wazuh",
+    "ossec",
+    "arcticwolf",
+    "awagent",
 ];
 
 // ETW providers that should be suppressed for evasion.
@@ -204,6 +224,10 @@ pub enum EdrProduct {
     Trellix,
     Morphisec,
     Broadcom,
+    HarfangLab,
+    Cynet,
+    Wazuh,
+    ArcticWolf,
     Unknown,
 }
 
@@ -232,6 +256,10 @@ impl EdrProduct {
             Self::Trellix => "Trellix (McAfee Enterprise)",
             Self::Morphisec => "Morphisec Guard",
             Self::Broadcom => "Broadcom EDR",
+            Self::HarfangLab => "HarfangLab Hurukai EDR",
+            Self::Cynet => "Cynet 360",
+            Self::Wazuh => "Wazuh XDR",
+            Self::ArcticWolf => "Arctic Wolf",
             Self::Unknown => "Unknown EDR",
         }
     }
@@ -864,6 +892,14 @@ fn classify_edr_process(name: &str) -> EdrProduct {
         EdrProduct::Morphisec
     } else if n.contains("broadcom") {
         EdrProduct::Broadcom
+    } else if n.contains("harfanglab") || n.contains("hurukai") || n.contains("hlagent") {
+        EdrProduct::HarfangLab
+    } else if n.contains("cynet") || n.contains("cyoptics") {
+        EdrProduct::Cynet
+    } else if n.contains("wazuh") || n.contains("ossec") {
+        EdrProduct::Wazuh
+    } else if n.contains("arcticwolf") || n.contains("arctic wolf") || n.contains("awagent") {
+        EdrProduct::ArcticWolf
     } else {
         EdrProduct::Unknown
     }
@@ -1639,7 +1675,6 @@ mod tests {
         assert_eq!(buf, original);
     }
 
-    #[cfg(target_os = "windows")]
     #[test]
     fn test_edr_product_classification() {
         assert_eq!(classify_edr_process("csagent.exe"), EdrProduct::CrowdStrike);
@@ -1655,7 +1690,12 @@ mod tests {
             classify_edr_process("cbdefense.exe"),
             EdrProduct::CarbonBlack
         );
+        assert_eq!(classify_edr_process("hurukai.exe"), EdrProduct::HarfangLab);
+        assert_eq!(classify_edr_process("cynetagent.exe"), EdrProduct::Cynet);
+        assert_eq!(classify_edr_process("wazuh-agent.exe"), EdrProduct::Wazuh);
+        assert_eq!(classify_edr_process("awagent.exe"), EdrProduct::ArcticWolf);
         assert_eq!(classify_edr_process("notan-edr.exe"), EdrProduct::Unknown);
+        assert_eq!(EdrProduct::HarfangLab.name(), "HarfangLab Hurukai EDR");
     }
 
     #[test]

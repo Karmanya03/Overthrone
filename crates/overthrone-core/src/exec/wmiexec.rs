@@ -1071,28 +1071,20 @@ impl super::RemoteExecutor for WmiExecutor {
     }
 
     async fn check_available(&self, target: &str) -> bool {
-        #[cfg(not(windows))]
+        // Pure-Rust DCOM/WMI works on every platform the SMB client supports.
+        match SmbSession::connect(
+            target,
+            &self.creds.username,
+            &self.creds.password,
+            &self.creds.domain,
+        )
+        .await
         {
-            let _ = target;
-            return false;
-        }
-        #[cfg(windows)]
-        {
-            // Check if we can connect to SMB and access admin shares
-            match SmbSession::connect(
-                target,
-                &self.creds.username,
-                &self.creds.password,
-                &self.creds.domain,
-            )
-            .await
-            {
-                Ok(session) => {
-                    // Try to access C$ or ADMIN$ share
-                    session.check_share_read("C$").await || session.check_share_read("ADMIN$").await
-                }
-                Err(_) => false,
+            Ok(session) => {
+                // Try to access C$ or ADMIN$ share
+                session.check_share_read("C$").await || session.check_share_read("ADMIN$").await
             }
-        } // #[cfg(windows)]
+            Err(_) => false,
+        }
     }
 }

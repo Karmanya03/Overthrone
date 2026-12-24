@@ -243,8 +243,7 @@ pub async fn auto_exec(target: &str, command: &str, creds: &ExecCredentials) -> 
         Box::new(psexec::PsExecutor::new(creds.clone())),
         Box::new(atexec::AtExecutor::new(creds.clone())),
     ];
-    // WmiExec only works on Windows -- skip on other platforms
-    #[cfg(windows)]
+    // WmiExec uses pure-Rust DCOM/WMI/SCM and runs on all supported platforms.
     executors.push(Box::new(wmiexec::WmiExecutor::new(creds.clone())));
     // WinRM last: HTTP-based, doesn't depend on SMB, but requires WinRM to be enabled
     executors.push(Box::new(winrm::WinRmExecutor::new(creds.clone())));

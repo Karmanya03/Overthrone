@@ -1782,6 +1782,65 @@ impl MssqlClient {
         self.query(&sql).await
     }
 
+    /// Query the SQL server for the domain SID of its domain (NetExec mssql
+    /// `--get-sid`). Runs `SELECT SUSER_SID(DEFAULT_DOMAIN() + N'\\krbtgt')`
+    /// and strips the trailing RID, returning `S-1-5-21-...`.
+    pub async fn get_domain_sid(&mut self) -> Result<String> {
+        let result = self
+            .query("SELECT SUSER_SID(DEFAULT_DOMAIN() + N'\\krbtgt') AS sid")
+            .await?;
+        let raw = result
+            .rows
+            .first()
+            .and_then(|row| row.first())
+            .and_then(|v| v.clone())
+            .filter(|v| !v.is_empty() && !v.eq_ignore_ascii_case("NULL"))
+            .ok_or_else(|| OverthroneError::Protocol {
+                protocol: "TDS".to_string(),
+                reason: "Could not resolve the domain SID, host is not domain joined".to_string(),
+            })?;
+        let sid = sid_from_binary(&raw).ok_or_else(|| OverthroneError::Protocol {
+            protocol: "TDS".to_string(),
+            reason: format!("SUSER_SID returned an invalid binary SID: {raw}"),
+        })?;
+        domain_sid_from_account_sid(&sid).ok_or_else(|| OverthroneError::Protocol {
+            protocol: "TDS".to_string(),
+            reason: format!("SID is not an AD domain SID: {sid}"),
+        })
+    }
+
+    /// Enumerate database backups from msdb (NetExec mssql `--list-backups`).
+    pub async fn list_backups(&mut self) -> Result<MssqlQueryResult> {
+        self.query(
+            "SELECT bs.database_name, bs.server_name, bmf.physical_device_name AS backup_file_path, \
+             CASE WHEN bs.encryptor_type IS NULL THEN 'Unencrypted' ELSE 'Encrypted' END AS backup_encryption_status, \
+             bs.encryptor_type, bs.key_algorithm \
+             FROM msdb.dbo.backupset AS bs \
+             INNER JOIN msdb.dbo.backupmediafamily AS bmf ON bs.media_set_id = bmf.media_set_id \
+             INNER JOIN sys.databases AS d ON bs.database_name = d.name \
+             ORDER BY bs.backup_finish_date DESC;",
+        )
+        .await
+    }
+
+    /// Dump SQL login password hashes from `sys.sql_logins` (local database
+    /// hash dump, NetExec 1.6.0 `mssql --db-hashes`).
+    pub async fn list_local_logins(&mut self) -> Result<MssqlQueryResult> {
+        self.query(
+            "SELECT sp.name, \
+             CASE WHEN SUBSTRING(sl.password_hash, 1, 2) = 0x0200 THEN 'SHA-512' \
+                  WHEN SUBSTRING(sl.password_hash, 1, 2) = 0x0300 THEN 'PBKDF2' \
+                  WHEN SUBSTRING(sl.password_hash, 1, 2) = 0x0100 THEN 'SHA-1' \
+                  ELSE 'Unknown' END AS hash_type, \
+             sl.password_hash \
+             FROM sys.server_principals sp \
+             INNER JOIN sys.sql_logins sl ON sp.principal_id = sl.principal_id \
+             WHERE sp.type = 'S' AND sp.name NOT LIKE '##%' \
+             ORDER BY sp.name;",
+        )
+        .await
+    }
+
     /// Close the connection gracefully
     pub async fn close(&mut self) -> Result<()> {
         if self.connected {
@@ -1962,6 +2021,74 @@ async fn socks5_connect(proxy_addr: &str, target_addr: &str) -> Result<TcpStream
     Ok(s)
 }
 
+/// Parse a SQL Server binary SID (TDS VARBINARY returned as `0x...` hex) into
+/// canonical `S-<rev>-<authority>-<suba...>` form.
+pub fn sid_from_binary(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    let hex_str = trimmed
+        .strip_prefix("0x")
+        .or_else(|| trimmed.strip_prefix("0X"))
+        .unwrap_or(trimmed);
+    let bytes = hex::decode(hex_str).ok()?;
+    if bytes.len() < 8 {
+        return None;
+    }
+    let revision = bytes[0];
+    let sub_count = bytes[1] as usize;
+    if bytes.len() < 8 + sub_count * 4 {
+        return None;
+    }
+    let mut authority: u64 = 0;
+    for b in &bytes[2..8] {
+        authority = (authority << 8) | *b as u64;
+    }
+    let mut out = format!("S-{revision}-{authority}");
+    for i in 0..sub_count {
+        let off = 8 + i * 4;
+        let sub = u32::from_le_bytes([bytes[off], bytes[off + 1], bytes[off + 2], bytes[off + 3]]);
+        out.push_str(&format!("-{sub}"));
+    }
+    Some(out)
+}
+
+/// Strip the trailing RID from an account SID to get the AD domain SID.
+pub fn domain_sid_from_account_sid(sid: &str) -> Option<String> {
+    let parts: Vec<&str> = sid.split('-').collect();
+    if parts.len() < 7 || parts[0] != "S" || parts[1] != "1" || parts[2] != "5" {
+        return None;
+    }
+    if parts.len() == 7 {
+        return Some(sid.to_string());
+    }
+    Some(parts[..7].join("-"))
+}
+
+/// Human-readable hash type from a SQL login `password_hash` prefix.
+pub fn mssql_hash_kind(hash: &str) -> &'static str {
+    let lower = hash.trim().to_ascii_lowercase();
+    if lower.starts_with("0x0200") {
+        "SHA-512"
+    } else if lower.starts_with("0x0300") {
+        "PBKDF2"
+    } else if lower.starts_with("0x0100") {
+        "SHA-1"
+    } else {
+        "Unknown"
+    }
+}
+
+/// Hashcat mode for a SQL login hash (1731 = MSSQL 2012+, 132 = MSSQL 2000).
+pub fn mssql_hashcat_mode(hash: &str) -> Option<u32> {
+    let lower = hash.trim().to_ascii_lowercase();
+    if lower.starts_with("0x0200") || lower.starts_with("0x0300") {
+        Some(1731)
+    } else if lower.starts_with("0x0100") {
+        Some(132)
+    } else {
+        None
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2056,5 +2183,64 @@ mod tests {
     fn test_utf16le_to_string() {
         let data = vec![0x41, 0x00, 0x42, 0x00];
         assert_eq!(utf16le_to_string(&data), "AB");
+    }
+}
+
+#[cfg(test)]
+mod netexec_tests {
+    use super::*;
+
+    fn encode_sid(revision: u8, authority: u64, subs: &[u32]) -> String {
+        let mut bytes = vec![revision, subs.len() as u8];
+        bytes.extend_from_slice(&authority.to_be_bytes()[2..8]);
+        for s in subs {
+            bytes.extend_from_slice(&s.to_le_bytes());
+        }
+        format!(
+            "0x{}",
+            bytes.iter().map(|b| format!("{b:02x}")).collect::<String>()
+        )
+    }
+
+    #[test]
+    fn sid_from_binary_roundtrips_domain_account_sid() {
+        let raw = encode_sid(1, 5, &[21, 3623811015, 3361044348, 30300820, 1013]);
+        assert_eq!(
+            sid_from_binary(&raw).unwrap(),
+            "S-1-5-21-3623811015-3361044348-30300820-1013"
+        );
+    }
+
+    #[test]
+    fn sid_from_binary_rejects_short_and_bad_hex() {
+        assert!(sid_from_binary("0x0102").is_none());
+        assert!(sid_from_binary("not-hex").is_none());
+        assert!(sid_from_binary("").is_none());
+    }
+
+    #[test]
+    fn domain_sid_strips_rid() {
+        assert_eq!(
+            domain_sid_from_account_sid("S-1-5-21-1-2-3-1013").unwrap(),
+            "S-1-5-21-1-2-3"
+        );
+        assert_eq!(
+            domain_sid_from_account_sid("S-1-5-21-1-2-3").unwrap(),
+            "S-1-5-21-1-2-3"
+        );
+        assert!(domain_sid_from_account_sid("S-1-5-32-544").is_none());
+        assert!(domain_sid_from_account_sid("bogus").is_none());
+    }
+
+    #[test]
+    fn mssql_hash_kind_and_hashcat_mode() {
+        assert_eq!(mssql_hash_kind("0x0200ABCD"), "SHA-512");
+        assert_eq!(mssql_hash_kind("0x0300ABCD"), "PBKDF2");
+        assert_eq!(mssql_hash_kind("0x0100ABCD"), "SHA-1");
+        assert_eq!(mssql_hash_kind("0x9999"), "Unknown");
+        assert_eq!(mssql_hashcat_mode("0x0200ABCD"), Some(1731));
+        assert_eq!(mssql_hashcat_mode("0x0300ABCD"), Some(1731));
+        assert_eq!(mssql_hashcat_mode("0x0100ABCD"), Some(132));
+        assert_eq!(mssql_hashcat_mode("0x9999"), None);
     }
 }

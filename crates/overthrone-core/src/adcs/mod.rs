@@ -854,8 +854,7 @@ impl SccmClient {
     /// Runs this module operation.
     pub fn new() -> Self {
         Self {
-            http_client: reqwest::ClientBuilder::new()
-                .danger_accept_invalid_certs(true)
+            http_client: crate::tls_policy::apply_tls_policy(reqwest::ClientBuilder::new())
                 .timeout(std::time::Duration::from_secs(15))
                 .build()
                 .unwrap_or_else(|_| reqwest::Client::new()),

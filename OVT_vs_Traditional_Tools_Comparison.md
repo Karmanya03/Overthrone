@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-This table provides a brutally honest comparison of Overthrone (OVT) vs traditional security/adversary tools across all major categories. Ratings reflect **current implementation status** as of December 2026 (v0.5.1).
+This table provides a brutally honest comparison of Overthrone (OVT) vs traditional security/adversary tools across all major categories. Ratings reflect **current implementation status** as of December 2026 (v0.6.0).
 
 | Category | Traditional Tools | Overthrone (OVT) | Parity Status | Notes |
 |----------|------------------|------------------|---------------|-------|
@@ -17,7 +17,10 @@ This table provides a brutally honest comparison of Overthrone (OVT) vs traditio
 | **ADWS Enumeration** | BloodHound collector (LDAP-based), manual ADWS | `core/src/proto/adws.rs` WS-Trust/NTLM BinaryExchange client + `ovt adws enum|search` | [FULL*] | Earlier audit was stale; real client on TCP 9389 now wired and tested. |
 | **Describe Ticket** | `describeTicket.py`, Rubeus `describe` | `ovt ticket --ticket <file> --format json|human` and `ovt kerberos describe` | [FULL] | Standalone CLI wired. |
 | **SMB Server (Rogue Share)** | `impacket smbserver.py`, Responder | `ovt ntlm smb-daemon --share-root <dir> --share-name <name>` serves files over SMB2 while capturing credentials; capture-only mode remains default | [FULL*] | Arbitrary-directory serve added and covered by a real TCP integration test. |
-| **CVE-2026-118148 sMSA Link Hijack** | Ostorlab PoC / manual LDAP chain | `ovt exploit smsa-hijack` assessment by default; `--exploit` runs link, rename, SPN claim, ticket request; cleanup on by default | [FULL*] | New in v0.5.1; live DC verification still pending. |
+| **CVE-2026-118148 sMSA Link Hijack** | Ostorlab PoC / manual LDAP chain | `ovt exploit smsa-hijack` assessment by default; `--exploit` runs link, rename, SPN claim, ticket request; cleanup on by default | [FULL*] | Live DC verification still pending. |
+| **CVE-2026-70229 signed-SASL relay** | SpecterOps switcheroo.py | `ovt ntlm switcheroo` relays Type 1/Type 3 and stacks LDAP ModifyRequest in one signed SASL record | [FULL*] | Code + mock tests complete; live DC relay verification pending. |
+| **DPAPI backup key export** | Impacket `dpapi.py backupkeys`, mimikatz `lsadump::backupkeys` | `ovt secrets backupkeys` over LSARPC with SMB session-key decryption, writes PVK/DER | [FULL*] | Live DC verification pending. |
+| **Trust keys** | mimikatz `lsadump::trust` | `ovt secrets trust` derives AES256/AES128/RC4 keys from clear trust password or LSA auth blob | [FULL*] | Offline helper verified by tests; live LSA RPC trust dump not automated. |
 | **CVE-2026-70229 LDAP Signing Bypass** | LDAP Switcheroo / patched ntlmrelayx | `ovt exploit ldap-signing-bypass` checks build + LDAP 389/TCP and prints operator steps | [PARTIAL] | Assessment and guidance only; signed-SASL reauthentication relay is not automated. |
 | **SMB Shell** | `smbclient.py` | `ovt smb shell` (smbclient-compatible REAM: ls/cd/get/put/recurse/mask/etc.) | [FULL] | Full parity. |
 | **LSASS Dump** | Mimikatz `sekurlsa::logonpasswords`, `lsadump::sam` | `dump-lsass` (minidump + parse), direct NtReadVirtualMemory page-walk | [FULL] | Multiple methods: minidump, page-walk, EDR evasion. |

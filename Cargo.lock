@@ -4009,7 +4009,7 @@ dependencies = [
 
 [[package]]
 name = "overthrone"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "aes 0.8.4",
  "anyhow",
@@ -4062,7 +4062,7 @@ dependencies = [
 
 [[package]]
 name = "overthrone-core"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm 0.10.3",
@@ -4109,6 +4109,7 @@ dependencies = [
  "rcgen",
  "reqwest 0.13.2",
  "rsa 0.9.10",
+ "rustls",
  "serde",
  "serde_json",
  "sha1 0.10.6",
@@ -4118,6 +4119,7 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.18",
  "tokio",
+ "tokio-rustls",
  "tokio-test",
  "tonic",
  "tracing",
@@ -4132,7 +4134,7 @@ dependencies = [
 
 [[package]]
 name = "overthrone-crawler"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "base64",
@@ -4159,7 +4161,7 @@ dependencies = [
 
 [[package]]
 name = "overthrone-forge"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "base64",
  "chrono",
@@ -4187,7 +4189,7 @@ dependencies = [
 
 [[package]]
 name = "overthrone-hunter"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "base64",
@@ -4215,7 +4217,7 @@ dependencies = [
 
 [[package]]
 name = "overthrone-pilot"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -4241,7 +4243,7 @@ dependencies = [
 
 [[package]]
 name = "overthrone-reaper"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "base64",
@@ -4265,7 +4267,7 @@ dependencies = [
 
 [[package]]
 name = "overthrone-relay"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "aes 0.8.4",
  "async-trait",
@@ -4292,7 +4294,7 @@ dependencies = [
 
 [[package]]
 name = "overthrone-scribe"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "base64",
@@ -4314,7 +4316,7 @@ dependencies = [
 
 [[package]]
 name = "overthrone-viewer"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "anyhow",
  "axum 0.8.9",

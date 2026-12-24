@@ -593,8 +593,7 @@ pub async fn certighost_enroll(
     let csr_b64 = base64::engine::general_purpose::STANDARD.encode(&csr_der);
     let soap = build_wstep_rst(&url, &csr_b64, &message_id);
 
-    let mut builder = reqwest::Client::builder()
-        .danger_accept_invalid_certs(true)
+    let mut builder = crate::tls_policy::apply_tls_policy(reqwest::Client::builder())
         .timeout(Duration::from_secs(config.timeout_secs));
     if config.use_proxy
         && let Some(proxy) = config.proxy_url.as_deref()

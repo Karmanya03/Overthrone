@@ -10,6 +10,7 @@ pub mod http_asymmetric;
 pub mod http_relay;
 pub mod krb_capture;
 pub mod krb_relay;
+pub mod ldap_reauth;
 pub mod mitm6;
 pub mod poisoner;
 pub mod relay;

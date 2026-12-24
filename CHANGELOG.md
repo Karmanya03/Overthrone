@@ -1,5 +1,81 @@
 # Changelog
 
+## v0.6.0 (2026-12-25)
+
+Parity completion for the 2026 CVE modules, relay workflows, TLS defaults,
+NXC modules, and NetExec v1.6.0 features ported to Rust.
+
+### New / completed workflows
+
+- **CVE-2026-70229 relay (`ovt ntlm switcheroo`)** -- full signed-SASL
+  same-record LDAP reauthentication relay. Opens a signed and sealed NTLM
+  LDAP session, relays the victim Type 1 inside a signed SASL Bind, and
+  stacks Type 3 plus an LDAP ModifyRequest in one signed SASL record.
+  Aliases: `ldap-reauth`, `ldap-signing-relay`.
+- **DPAPI backup keys (`ovt secrets backupkeys`)** -- remote
+  `lsadump::backupkeys` parity over LSARPC `LsarRetrievePrivateData` with
+  SMB session-key DES decryption. Exports PVK and DER certificate files.
+- **Trust keys (`ovt secrets trust`)** -- derive inter-realm AES256, AES128
+  and RC4 trust keys from a clear-text trust password or an
+  `LSA_AUTH_INFORMATION` blob.
+- **MSSQL relay (`ovt ntlm mssql-relay`)** -- relay workflows against MSSQL
+  with a default `SELECT @@VERSION` query or custom SQL.
+- **NXC modules (`ovt nxc --list-modules`, `--module <name>`)** -- built-in
+  module registry (`smb-signing`, `smb-v1`, `smb-admin`, `safe-shares`,
+  `ldap-rootdse`, `tombstone`, `add-user`, `modify-group`, `ldap-ous`,
+  `password-never-expires`, `get-scriptpath`, `unconstrained-delegation`,
+  `winrm`, `rpc`, `psql-databases`, `mssql-get-sid`, `mssql-list-backups`,
+  `mssql-local-hashes`, `mssql-databases`). Third-party Python modules are not
+  supported.
+- **NetExec v1.6.0 -- PostgreSQL (`ovt nxc psql`)** -- full PostgreSQL v3
+  client in `overthrone_core::proto::postgres`: SSLRequest probe, TLS
+  (accept-any, matching psycopg `sslmode=prefer`), trust/cleartext/MD5 and
+  SCRAM-SHA-256 authentication, simple query, `pg_read_binary_file` download,
+  large-object upload, and version/superuser/database checks.
+- **NetExec v1.6.0 -- MSSQL extraction** -- `ovt mssql get-sid`,
+  `ovt mssql list-backups`, and `ovt mssql local-hashes` plus matching NXC
+  modules. SQL login hashes are classified (MSSQL 2012/2014/2017+) with
+  hashcat modes.
+- **NetExec v1.6.0 -- LDAP modules** -- `tombstone` (query/secrets/restore/
+  delete via LDAP deleted-objects control) backed by new core helpers
+  (`search_deleted_objects`, `restore_deleted_object`, `purge_deleted_object`,
+  `add_user`), `add-user`, `modify-group`, `ldap-ous`,
+  `password-never-expires`, `get-scriptpath`, and `unconstrained-delegation`.
+- **NetExec v1.6.0 -- `safe-shares`** -- enumerates shares and probes
+  read/write access without creating a file (`check_share_write_safe`,
+  `probe_directory_writable`).
+- **NetExec-style NXC options** -- `-o KEY=VALUE` module options, `--query`,
+  `--database`, `--get-file REMOTE LOCAL`, and `--put-file LOCAL REMOTE`
+  for `psql`/`mssql` checks.
+- **EDR signatures** -- added HarfangLab, Cynet, Wazuh, and ArcticWolf to the
+  EDR bypass product database.
+- **Kerberos relay hardening** -- AP-REQ replay cache (5 minute TTL) rejects
+  duplicate tickets before network I/O. Added SMB2 session-setup and WebDAV
+  target support to the Kerberos relay dispatcher.
+- **WmiExec on Linux** -- removed non-Windows guards; the pure-Rust path runs
+  on all platforms.
+
+### Security fixes
+
+- Core ADCS, ESC8, SCCM, CES and certighost clients verify TLS certificates by
+  default. A global opt-in (`--insecure-tls` or `OVERTHRONE_INSECURE_TLS=1`)
+  restores the old behavior for lab targets.
+- Shared file-permission helper restricts saved credentials, sessions and
+  exported keys on Unix (0600) and Windows (`icacls`).
+- Golden SAML now signs assertions with the real RSA private key and puts the
+  base64 DER certificate in KeyInfo. Invalid key material fails instead of
+  falling back to a digest.
+
+### Verification
+
+- `cargo check --workspace --lib --bins`: pass.
+- `cargo clippy --workspace --lib --bins -- -D warnings`: pass.
+- `cargo fmt --all -- --check`: pass.
+- `cargo test --workspace --lib`: 2,555 passed, 2 ignored (live-DC only), 0 failed (core 1,398 / relay 291 / reaper 249 / hunter 159 / pilot 121 / crawler 121 / forge 107 / scribe 73 / viewer 36).
+- `cargo test -p overthrone --bins`: 232 CLI tests in each of the 2 binaries pass (464 total).
+- Core tests that write `.kirbi` files in `%TEMP%` were run in separate short-lived processes because Microsoft Defender's `Behavior:Win32/Mimikatz.O` rule kills the long-lived test process. All of them pass.
+- Live domain controller, Entra tenant, and EDR/AV verification was not run.
+
 ## v0.5.1 (2026-12-23)
 
 Security hardening, two new 2026 AD CVE modules, an expanded Sherlock

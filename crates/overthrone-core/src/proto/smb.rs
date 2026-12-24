@@ -613,6 +613,25 @@ impl SmbSession {
             Err(_) => false,
         }
     }
+
+    /// Probe write access without creating a file: tree-connect and open the
+    /// share root directory with write access. Returns false when no SMB2
+    /// client handle is available.
+    pub async fn check_share_write_safe(&self, share: &str) -> bool {
+        if share.eq_ignore_ascii_case("IPC$") {
+            return false;
+        }
+        let Some(inner) = &self.inner else {
+            return false;
+        };
+        let share_path = format!(r"\\{}\{}", self.target, share);
+        let conn = inner.lock().await;
+        if conn.tree_connect(&share_path).await.is_err() {
+            return false;
+        }
+        conn.probe_directory_writable("").await
+    }
+
     pub async fn check_share_access(&self, shares: &[&str]) -> Vec<ShareAccessResult> {
         let mut results = Vec::new();
         for &share in shares {
@@ -2514,6 +2533,20 @@ impl SmbSession {
                 false
             }
         }
+    }
+
+    /// Probe write access without creating a file: tree-connect and open the
+    /// share root directory with write access (safe_shares module).
+    pub async fn check_share_write_safe(&self, share: &str) -> bool {
+        if share.eq_ignore_ascii_case("IPC$") {
+            return false;
+        }
+        let share_path = format!(r"\\{}\{}", self.target, share);
+        let conn = self.inner.lock().await;
+        if conn.tree_connect(&share_path).await.is_err() {
+            return false;
+        }
+        conn.probe_directory_writable("").await
     }
 
     pub async fn check_share_access(&self, shares: &[&str]) -> Vec<ShareAccessResult> {

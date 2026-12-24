@@ -99,8 +99,7 @@ fn build_client(config: &WacCompromiseConfig) -> Result<reqwest::Client> {
         .timeout(HTTP_TIMEOUT)
         .danger_accept_invalid_certs(config.accept_self_signed)
         .cookie_store(true);
-    client_builder =
-        client_builder.user_agent(concat!("Overthrone/", env!("CARGO_PKG_VERSION")));
+    client_builder = client_builder.user_agent(concat!("Overthrone/", env!("CARGO_PKG_VERSION")));
     client_builder
         .build()
         .map_err(|e| OverthroneError::custom(format!("HTTP client build failed: {e}")))

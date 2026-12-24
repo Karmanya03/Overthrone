@@ -204,15 +204,10 @@ pub fn save_profile(name: &str, config: &CliConfig) -> Result<(), String> {
 }
 
 /// Profiles and configs can store passwords and NT hashes -- keep them private
-/// to the operator on Unix. No-op on Windows.
-#[cfg(unix)]
+/// to the operator on Unix (0600) and Windows (icacls ACL hardening).
 fn restrict_file_permissions(path: &Path) {
-    use std::os::unix::fs::PermissionsExt;
-    let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600));
+    overthrone_core::fs_permissions::restrict_file_permissions(path);
 }
-
-#[cfg(not(unix))]
-fn restrict_file_permissions(_path: &Path) {}
 
 /// Delete a named profile. Returns an error if the profile does not
 /// exist or could not be removed.

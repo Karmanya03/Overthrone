@@ -124,6 +124,26 @@ const PAGED_RESULTS_OID: &str = "1.2.840.113556.1.4.319";
 /// OID for SD_FLAGS control (request specific security descriptor parts)
 const SD_FLAGS_OID: &str = "1.2.840.113556.1.4.801";
 
+/// LDAP_SERVER_SHOW_DELETED_OID -- include tombstones in searches.
+const SHOW_DELETED_OID: &str = "1.2.840.113556.1.4.417";
+
+/// Attributes requested by tombstone (deleted object) queries.
+const DELETED_OBJECT_ATTRS: &[&str] = &[
+    "sAMAccountName",
+    "description",
+    "distinguishedName",
+    "name",
+    "isDeleted",
+    "lastKnownParent",
+    "objectClass",
+    "ms-Mcs-AdmPwd",
+    "ms-Mcs-AdmPwdExpirationTime",
+    "msLAPS-Password",
+    "msLAPS-EncryptedPassword",
+    "msFVE-RecoveryPassword",
+    "msFVE-RecoveryGuid",
+];
+
 /// SD_FLAGS value to request the DACL (4) + Owner (1) = 5
 const SD_FLAGS_DACL_OWNER: u32 = 0x05;
 
@@ -2799,6 +2819,179 @@ impl LdapSession {
         Ok(())
     }
 
+    /// Search the AD Recycle Bin (`CN=Deleted Objects,<base>`) for tombstones.
+    ///
+    /// Sends LDAP_SERVER_SHOW_DELETED_OID (1.2.840.113556.1.4.417) with paged
+    /// results (ldap3 backend) or a BER-encoded raw control (NTLM backend).
+    /// Ports the NetExec 1.6.0 `tombstone` module search.
+    pub async fn search_deleted_objects(&mut self) -> Result<Vec<SearchEntry>> {
+        let base = format!("CN=Deleted Objects,{}", self.base_dn);
+        let filter = "(isDeleted=TRUE)";
+
+        if let Some(raw) = self.raw.as_mut() {
+            let ctrl = encode_control_ber(SHOW_DELETED_OID, true, &[]);
+            return raw
+                .search_with_controls(&base, filter, DELETED_OBJECT_ATTRS, &[ctrl])
+                .await;
+        }
+
+        let ldap = self.ldap.as_mut().ok_or_else(|| OverthroneError::Ldap {
+            target: base.clone(),
+            reason: "No LDAP session available".to_string(),
+        })?;
+        let mut all_entries = Vec::new();
+        let mut cookie: Vec<u8> = Vec::new();
+        loop {
+            let paged = build_paged_results_control(1000, &cookie);
+            let show_deleted = RawControl {
+                ctype: SHOW_DELETED_OID.to_string(),
+                crit: true,
+                val: None,
+            };
+            let search = ldap
+                .with_controls(vec![paged, show_deleted])
+                .search(&base, Scope::Subtree, filter, DELETED_OBJECT_ATTRS)
+                .await
+                .map_err(|e| OverthroneError::Ldap {
+                    target: base.clone(),
+                    reason: format!("Deleted objects search failed: {e}"),
+                })?;
+            let (rs, res) = match search.success() {
+                Ok(pair) => pair,
+                Err(ldap3::LdapError::LdapResult { result })
+                    if result.rc == 32 || result.rc == 10 =>
+                {
+                    // NoSuchObject (recycle bin disabled) or referral: no entries.
+                    break;
+                }
+                Err(e) => {
+                    return Err(OverthroneError::Ldap {
+                        target: base.clone(),
+                        reason: format!("Deleted objects search failed: {e}"),
+                    });
+                }
+            };
+            let page_count = rs.len();
+            all_entries.extend(rs.into_iter().map(SearchEntry::construct));
+            cookie = extract_paged_cookie(&res.ctrls);
+            if cookie.is_empty() || page_count == 0 {
+                break;
+            }
+        }
+        Ok(all_entries)
+    }
+
+    /// Restore a tombstone: remove `isDeleted` and move it back to its
+    /// original DN (`<cn>,<lastKnownParent>`) with SHOW_DELETED attached.
+    pub async fn restore_deleted_object(
+        &mut self,
+        deleted_dn: &str,
+        original_dn: &str,
+    ) -> Result<()> {
+        use ldap3::Mod;
+        use std::collections::HashSet;
+        let ldap = self.ldap.as_mut().ok_or_else(|| OverthroneError::Ldap {
+            target: deleted_dn.to_string(),
+            reason: "Restore requires password auth".to_string(),
+        })?;
+        let mods: Vec<Mod<String>> = vec![
+            Mod::Delete("isDeleted".to_string(), HashSet::new()),
+            Mod::Replace(
+                "distinguishedName".to_string(),
+                HashSet::from([original_dn.to_string()]),
+            ),
+        ];
+        let ctrl = RawControl {
+            ctype: SHOW_DELETED_OID.to_string(),
+            crit: true,
+            val: None,
+        };
+        let result = ldap
+            .with_controls(vec![ctrl])
+            .modify(deleted_dn, mods)
+            .await
+            .map_err(|e| OverthroneError::Ldap {
+                target: deleted_dn.to_string(),
+                reason: format!("Restore failed: {e}"),
+            })?;
+        if result.rc != 0 {
+            return Err(OverthroneError::Ldap {
+                target: deleted_dn.to_string(),
+                reason: format!(
+                    "Restore rejected (rc={}): {}",
+                    result.rc,
+                    ldap_rc_to_string(result.rc)
+                ),
+            });
+        }
+        Ok(())
+    }
+
+    /// Permanently delete a tombstone (recycle-bin purge) with SHOW_DELETED.
+    pub async fn purge_deleted_object(&mut self, dn: &str) -> Result<()> {
+        let ldap = self.ldap.as_mut().ok_or_else(|| OverthroneError::Ldap {
+            target: dn.to_string(),
+            reason: "Tombstone delete requires password auth".to_string(),
+        })?;
+        let ctrl = RawControl {
+            ctype: SHOW_DELETED_OID.to_string(),
+            crit: true,
+            val: None,
+        };
+        let result = ldap
+            .with_controls(vec![ctrl])
+            .delete(dn)
+            .await
+            .map_err(|e| OverthroneError::Ldap {
+                target: dn.to_string(),
+                reason: format!("Delete failed: {e}"),
+            })?;
+        if result.rc != 0 {
+            return Err(OverthroneError::Ldap {
+                target: dn.to_string(),
+                reason: format!(
+                    "Delete rejected (rc={}): {}",
+                    result.rc,
+                    ldap_rc_to_string(result.rc)
+                ),
+            });
+        }
+        Ok(())
+    }
+
+    /// Create an AD user under `CN=Users,<base>` (or `container_dn`) with the
+    /// password set at creation time. Ports NetExec's `add-user` LDAP path.
+    pub async fn add_user(
+        &mut self,
+        user_name: &str,
+        password: &str,
+        container_dn: Option<&str>,
+    ) -> Result<String> {
+        let container = container_dn
+            .map(str::to_string)
+            .unwrap_or_else(|| format!("CN=Users,{}", self.base_dn));
+        let dn = format!("CN={user_name},{container}");
+        let quoted = format!("\"{password}\"");
+        let pwd_bytes: Vec<u8> = quoted
+            .encode_utf16()
+            .flat_map(|c| c.to_le_bytes())
+            .collect();
+        let object_classes: [&[u8]; 4] = [b"top", b"person", b"organizationalPerson", b"user"];
+        let cn_vals: [&[u8]; 1] = [user_name.as_bytes()];
+        let sam_vals: [&[u8]; 1] = [user_name.as_bytes()];
+        let uac_vals: [&[u8]; 1] = [b"512"];
+        let pwd_vals: [&[u8]; 1] = [&pwd_bytes];
+        let attrs: &[(&str, &[&[u8]])] = &[
+            ("objectClass", &object_classes),
+            ("cn", &cn_vals),
+            ("sAMAccountName", &sam_vals),
+            ("userAccountControl", &uac_vals),
+            ("unicodePwd", &pwd_vals),
+        ];
+        self.add_entry(&dn, attrs).await?;
+        Ok(dn)
+    }
+
     /// Delete an LDAP entry by DN.
     pub async fn delete_entry(&mut self, dn: &str) -> Result<()> {
         let ldap = self.ldap.as_mut().ok_or_else(|| OverthroneError::Ldap {
@@ -4261,6 +4454,43 @@ fn get_attr_values(entry: &SearchEntry, attr: &str) -> Vec<String> {
     entry.attrs.get(attr).cloned().unwrap_or_default()
 }
 
+/// Case-insensitive first-value attribute lookup on a SearchEntry.
+pub fn search_entry_attr(entry: &SearchEntry, attr: &str) -> Option<String> {
+    if let Some(v) = entry.attrs.get(attr).and_then(|vals| vals.first()) {
+        return Some(v.clone());
+    }
+    for (key, vals) in &entry.attrs {
+        if key.eq_ignore_ascii_case(attr)
+            && let Some(v) = vals.first()
+        {
+            return Some(v.clone());
+        }
+    }
+    None
+}
+
+/// Derive the original DN of a tombstone from its `\\0ADEL:` DN and the
+/// `lastKnownParent` attribute.
+pub fn original_dn_from_tombstone(deleted_dn: &str, last_known_parent: &str) -> Option<String> {
+    let (cn_part, _) = deleted_dn.split_once("\0ADEL:")?;
+    let parent = last_known_parent.trim();
+    if parent.is_empty() {
+        return None;
+    }
+    Some(format!(
+        "{},{}",
+        cn_part.trim_end_matches(','),
+        parent.trim_start_matches(',')
+    ))
+}
+
+/// Extract the object GUID from a tombstone `name` attribute (`<cn>:<guid>`).
+pub fn tombstone_guid(name: &str) -> Option<&str> {
+    name.rsplit_once(':')
+        .map(|(_, guid)| guid.trim())
+        .filter(|g| !g.is_empty())
+}
+
 /// Parse a numeric attribute, returning 0 if absent or unparseable
 fn get_attr_u32(entry: &SearchEntry, attr: &str) -> u32 {
     get_first_attr(entry, attr)
@@ -5639,5 +5869,58 @@ mod tests {
         let (_, aces) = parse_security_descriptor(&sd).unwrap();
         assert_eq!(aces.len(), 1);
         assert_eq!(aces[0].trustee_sid, "S-1-1-0");
+    }
+}
+
+#[cfg(test)]
+mod tombstone_tests {
+    use super::*;
+
+    #[test]
+    fn original_dn_from_tombstone_joins_parent() {
+        assert_eq!(
+            original_dn_from_tombstone(
+                "CN=svc_test\0ADEL:5ad162c9-97b1-4a90-a17c-5c2aedb7d1e3,CN=Deleted Objects,DC=corp,DC=local",
+                "OU=Users,DC=corp,DC=local"
+            )
+            .unwrap(),
+            "CN=svc_test,OU=Users,DC=corp,DC=local"
+        );
+        assert!(original_dn_from_tombstone("CN=no-marker,DC=corp", "OU=Users").is_none());
+        assert!(original_dn_from_tombstone("CN=x\0ADEL:g", "").is_none());
+    }
+
+    #[test]
+    fn tombstone_guid_extracts_suffix() {
+        assert_eq!(
+            tombstone_guid("svc_test:5ad162c9-97b1-4a90-a17c-5c2aedb7d1e3"),
+            Some("5ad162c9-97b1-4a90-a17c-5c2aedb7d1e3")
+        );
+        assert_eq!(tombstone_guid("no-colon"), None);
+        assert_eq!(tombstone_guid("name:"), None);
+    }
+
+    #[test]
+    fn search_entry_attr_is_case_insensitive() {
+        let mut attrs = std::collections::HashMap::new();
+        attrs.insert("samaccountname".to_string(), vec!["alice".to_string()]);
+        let entry = SearchEntry {
+            dn: "CN=alice,DC=corp".to_string(),
+            attrs,
+            bin_attrs: std::collections::HashMap::new(),
+        };
+        assert_eq!(
+            search_entry_attr(&entry, "sAMAccountName").as_deref(),
+            Some("alice")
+        );
+        assert!(search_entry_attr(&entry, "description").is_none());
+    }
+
+    #[test]
+    fn deleted_object_attrs_cover_laps_and_bitlocker() {
+        assert!(DELETED_OBJECT_ATTRS.contains(&"ms-Mcs-AdmPwd"));
+        assert!(DELETED_OBJECT_ATTRS.contains(&"msLAPS-Password"));
+        assert!(DELETED_OBJECT_ATTRS.contains(&"msFVE-RecoveryPassword"));
+        assert_eq!(SHOW_DELETED_OID, "1.2.840.113556.1.4.417");
     }
 }

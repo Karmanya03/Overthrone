@@ -396,9 +396,8 @@ pub async fn admin_service_harvest(
     );
 
     let base_url = format!("https://{}/AdminService/v1.0", target);
-    let client = reqwest::Client::builder()
+    let client = crate::tls_policy::apply_tls_policy(reqwest::Client::builder())
         .timeout(Duration::from_secs(10))
-        .danger_accept_invalid_certs(true)
         .build()
         .map_err(|e| OverthroneError::Protocol {
             protocol: "SCCM/AdminService".into(),

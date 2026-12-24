@@ -2477,6 +2477,28 @@ impl Smb2Connection {
 
     // ----------------- Close -----------------
 
+    /// Probe whether the share root directory can be opened with write access
+    /// without creating or modifying any file on disk (safe_shares module).
+    pub async fn probe_directory_writable(&self, path: &str) -> bool {
+        match self
+            .create(
+                path,
+                GENERIC_WRITE | FILE_READ_ATTRIBUTES,
+                0,
+                FILE_SHARE_READ | FILE_SHARE_WRITE,
+                FILE_OPEN,
+                FILE_DIRECTORY_FILE,
+            )
+            .await
+        {
+            Ok(file_id) => {
+                let _ = self.close(&file_id).await;
+                true
+            }
+            Err(_) => false,
+        }
+    }
+
     /// Close a file or pipe handle.
     pub async fn close(&self, file_id: &[u8; 32]) -> Result<()> {
         let hdr = self.build_header(SMB2_CLOSE, 0).await;

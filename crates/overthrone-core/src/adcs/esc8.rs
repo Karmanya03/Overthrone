@@ -117,8 +117,7 @@ impl Esc8AttackConfig {
 
         info!("Checking web enrollment endpoint: {}", url);
 
-        let client = reqwest::Client::builder()
-            .danger_accept_invalid_certs(true)
+        let client = crate::tls_policy::apply_tls_policy(reqwest::Client::builder())
             .timeout(std::time::Duration::from_secs(10))
             .redirect(reqwest::redirect::Policy::none())
             .build()
